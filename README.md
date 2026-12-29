@@ -1,27 +1,111 @@
+<p align="center">
+  <img src="docs/tantu.jpeg" width="480" alt="Tantu — Local versioned graph database">
+</p>
+
 # Tantu
 
-Tantu is an embedded Rust graph engine for applications that need to track relationships, inspect earlier revisions and review changes before merging them. Each graph lives in one file.
+Tantu is an embedded graph database for Rust. Store nodes, edges, and their history in one local file. Fork a branch, inspect the exact changes, and merge them without losing the previous state.
 
-Start with the [five-minute quickstart](docs/quickstart.md) or [read the two-client handoff](docs/handoff.txt).
+**Alpha** · [Apache License 2.0](LICENSE) · [Quickstart](docs/quickstart.md) · [Two-client demo](docs/handoff.txt)
+
+## Try a merge
+
+You need stable Rust with Cargo and a C++ compiler for USearch. On Windows, install the Visual Studio **Desktop development with C++** workload. Run the commands from the repository root with a fresh `build.graph` path. On Windows, use `.\target\release\graphdb.exe` for the executable.
 
 ```sh
 cargo build --locked --release -p graphdb
 ./target/release/graphdb demo build.graph
-./target/release/graphdb diff build.graph main handoff
+./target/release/graphdb merge build.graph handoff main
+```
+
+The demo creates a `Build` node connected to a `Module` by a `checks` edge. The merge command prints a JSON preview and leaves both branches unchanged.
+
+| Branch | Revision | Build status |
+| --- | ---: | --- |
+| `main` | 1 | Build pending |
+| `handoff` | 2 | Build passed |
+
+Inspect `changes.nodes` and `conflicts`. If the preview shows `source: 2` and `target: 1` with no conflicts, apply it and search both revisions.
+
+```sh
+./target/release/graphdb merge build.graph handoff main --apply 2 1
+./target/release/graphdb search build.graph main passed
+./target/release/graphdb search build.graph main pending 1
+```
+
+The merge returns revision `3`. Both searches find node `1`. The first cites the updated build log. The second reads the original evidence at revision `1`. If either branch moves after review, Tantu rejects the merge. Run the preview again before retrying.
+
+To browse the graph, run `./target/release/graphdb inspect build.graph` and open the local URL it prints. Stop the inspector with Ctrl+C.
+
+## Embed Tantu in Rust
+
+The crates are built from source. For an application next to a checkout named `tantu-core`, add these path dependencies to your `Cargo.toml`.
+
+```toml
+[dependencies]
+core-storage = { path = "../tantu-core/crates/core-storage" }
+graph-model = { path = "../tantu-core/crates/graph-model" }
+```
+
+A snapshot pins a revision. Pass that revision to `begin` so a concurrent write to the same branch cannot silently overwrite your changes.
+
+```rust
+use core_storage::{AsOf, GraphStore, Mutation, Result, Snapshot, Store, Transaction};
+use graph_model::{Facts, Node, NodeId};
+
+fn main() -> Result<()> {
+    let db = Store::create("modules.graph")?;
+    let before = db.snapshot("main", AsOf::Head)?;
+    let id = NodeId(42);
+
+    let mut tx = db.begin("main", before.revision())?;
+    tx.stage(Mutation::PutNode(Node {
+        id,
+        labels: ["Module".to_owned()].into(),
+        facts: Facts::default(),
+    }))?;
+    let revision = tx.commit()?;
+
+    let after = db.snapshot("main", AsOf::Revision(revision))?;
+    assert!(before.node(id)?.is_none());
+    assert!(after.node(id)?.is_some());
+    Ok(())
+}
+```
+
+`Store::create` refuses to overwrite a file. Use `Store::open` to reopen an existing graph. See the [storage contract](docs/acceptance-contract.md) for record types and transaction rules.
+
+## Choose a workflow
+
+| Task | Where to start |
+| --- | --- |
+| Import records without duplicating changes on retry | [Batch imports, source versions, and cursors](docs/imports.md) |
+| Search text and vectors together | [BM25, host-supplied embeddings, and graph paths](docs/retrieval.md) |
+| Resume a consumer after a restart | [Change feeds and checkpoints](docs/change-feed.md) |
+| Give an agent a branch and review its changes | [Context Git over MCP](docs/quickstart.md#2-try-context-git) |
+
+The two-client demo runs offline with Python 3.10+ and the compiled CLI. It starts a writer and a reader, tests stale approvals, and repeats the handoff from a copy of the closed graph.
+
+```sh
 python3 examples/context_git.py ./target/release/graphdb
 ```
 
-## What belongs here
+## Operating limits
 
-| Layer | Crates |
-| --- | --- |
-| Records, evidence, transactions and snapshots | graph-model, core-storage |
-| Branch review, merge and undo | versioning |
-| Paths, keyword and vector retrieval | query, search |
-| Local development tools | inspector, mcp, graphdb |
+- **Use synthetic data during the alpha.** Record encryption leaves graph structure and some metadata visible. Review [protected storage and recovery](docs/protected-retrieval.md) before using private data.
+- **Branches share a trust boundary.** Use separate files and OS permissions for separate users. Direct file access bypasses MCP restrictions.
+- **Search indexes live in memory.** Reuse an index for queries against the same snapshot. Build a new one to read a later revision. Your application supplies embeddings.
 
-Hosts own their domain schema, identity matching, authorization, policies, prompts and integrations. Keep those in a separate application. The engine does not scan folders or call models.
+## Development
 
-See [imports](docs/imports.md), [change feeds](docs/change-feed.md), [retrieval](docs/retrieval.md) and [the storage contract](docs/acceptance-contract.md). This alpha uses synthetic data. Review [protection limits](docs/protected-retrieval.md) and [release checks](docs/release.md) before distribution.
+```sh
+cargo fmt --all --check
+cargo clippy --locked --workspace --all-targets -- -D warnings
+cargo test --locked --workspace
+```
 
-Licensed under [Apache-2.0](LICENSE).
+See [release checks](docs/release.md) for the file inventory, native packages, and dependency notices.
+
+## License
+
+Tantu is licensed under the [Apache License, Version 2.0](LICENSE). Bundled third-party components retain their own licenses.

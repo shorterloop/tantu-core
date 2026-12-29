@@ -191,13 +191,17 @@ fn never_replace_existing_files() -> Result<()> {
         assert_eq!(std::fs::read(&path).unwrap(), bytes);
     }
     let protected = dir.path().join("protected.graph");
-    let graph = Graph::create_with_key(&protected, &[7; 32])?;
+    let mut key = [0; 32];
+    let mut other_key = [0; 32];
+    getrandom::fill(&mut key).unwrap();
+    getrandom::fill(&mut other_key).unwrap();
+    let graph = Graph::create_with_key(&protected, &key)?;
     let id = graph.node("Example", Properties::new())?;
     drop(graph);
     assert!(Graph::open_or_create(&protected).is_err());
-    assert!(Graph::open_with_key(&protected, &[6; 32]).is_err());
+    assert!(Graph::open_with_key(&protected, &other_key).is_err());
     assert!(
-        Graph::open_with_key(&protected, &[7; 32])?
+        Graph::open_with_key(&protected, &key)?
             .get_node(id)?
             .is_some()
     );

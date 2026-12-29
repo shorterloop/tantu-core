@@ -4,7 +4,7 @@ use std::process::Command;
 fn review_before_applying() {
     let tmp = tempfile::tempdir().unwrap();
     let call = |args: &[&str], ok: bool| {
-        let out = Command::new(env!("CARGO_BIN_EXE_graphdb"))
+        let out = Command::new(env!("CARGO_BIN_EXE_tantu"))
             .current_dir(tmp.path())
             .args(args)
             .output()

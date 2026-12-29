@@ -3,11 +3,11 @@
 Run these commands from the repository root with a fresh synthetic file.
 
 ```sh
-graphdb init sample.graph
-graphdb ingest sample.graph main docs/fixtures/deck.json
-graphdb ingest sample.graph main docs/fixtures/deck.json
-graphdb hybrid sample.graph main docs/fixtures/query.json
-graphdb search sample.graph main activation
+tantu init sample.graph
+tantu ingest sample.graph main docs/fixtures/deck.json
+tantu ingest sample.graph main docs/fixtures/deck.json
+tantu hybrid sample.graph main docs/fixtures/query.json
+tantu search sample.graph main activation
 ```
 
 Both imports return revision 1. Both queries cite deck-01 version 1, slide 6. The CLI uses readable fixture files. For protected data call Store::import_batch with an unlocked store. The host handles permission checks, extraction, verified renames, embedding and ID assignment. No source path is opened by Tantu.

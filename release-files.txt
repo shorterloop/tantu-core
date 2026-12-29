@@ -1,5 +1,6 @@
 .github/workflows/rust.yml
 .gitignore
+CONTRIBUTING.md
 Cargo.lock
 Cargo.toml
 LICENSE
@@ -15,6 +16,7 @@ crates/cli/tests/workflow.rs
 crates/core-storage/Cargo.toml
 crates/core-storage/examples/depth.rs
 crates/core-storage/examples/rebuild.rs
+crates/core-storage/examples/review.rs
 crates/core-storage/examples/scale.rs
 crates/core-storage/src/lib.rs
 crates/core-storage/src/store.rs
@@ -70,9 +72,13 @@ docs/protected-retrieval.md
 docs/quickstart.md
 docs/release.md
 docs/retrieval.md
+docs/roadmap.md
 docs/tantu.jpeg
 examples/context_git.py
+examples/lookup.py
+examples/review.py
 release-files.txt
+scripts/bench_cli.py
 scripts/boundary.py
 scripts/measure_embed.py
 scripts/measure_embed.rs

@@ -1,6 +1,6 @@
 # Offline graph inspector
 
-Run `graphdb inspect FILE` for an unprotected synthetic graph. Open the printed local URL. Keep it private because its fragment is the read capability for this session. Stop the process to end the session. The HTML, scripts and canvas library are embedded in the binary.
+Run `tantu inspect FILE` for an unprotected synthetic graph. Open the printed local URL. Keep it private because its fragment is the read capability for this session. Stop the process to end the session. The HTML, scripts and canvas library are embedded in the binary.
 
 Each data request requires the per-process token and the exact loopback Host header. The server opens a read-only file handle. There are no mutation endpoints. This does not isolate a user from another process that can read the original file or terminal.
 

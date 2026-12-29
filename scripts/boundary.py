@@ -38,7 +38,7 @@ def verify():
 
 
 def verify_zip(archive, allowed):
-    runtime = {"graphdb", "graphdb.exe", "THIRD-PARTY.txt", "libstdc++-6.dll",
+    runtime = {"tantu", "tantu.exe", "THIRD-PARTY.txt", "libstdc++-6.dll",
                "libgcc_s_seh-1.dll", "libwinpthread-1.dll"}
     with zipfile.ZipFile(archive) as bundle:
         for name in bundle.namelist():

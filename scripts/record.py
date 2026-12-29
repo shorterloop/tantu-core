@@ -7,7 +7,7 @@ import sys
 binary = Path(sys.argv[1]).resolve(strict=True)
 lines = []
 for title, command in [
-    ("python examples/context_git.py ./graphdb --scripted",
+    ("python examples/context_git.py ./tantu --scripted",
      [sys.executable, "examples/context_git.py", binary, "--scripted"]),
 ]:
     lines.append(f"$ {title}")

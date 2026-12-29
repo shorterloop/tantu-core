@@ -42,7 +42,9 @@ jobs:
       - run: rustup override set stable
       - run: python scripts/boundary.py
       - run: cargo fetch --locked
-      - run: cargo build --locked --release -p graphdb
+      - run: cargo build --locked --release -p tantu
+      - run: cargo run --locked --release -p tantu -- demo build.graph
+      - run: cargo run --locked --release -p core-storage --example review
       - run: python scripts/package.py
       - uses: actions/upload-artifact@v4
         with:

@@ -3,9 +3,9 @@
 Use synthetic data only. Authorize the graph before opening it. `Search::build(&view, effective_time)` creates an in-memory Tantivy index scoped to a single immutable read view. Nodes contribute labels and text properties except internal `_tantu.` metadata. The index borrows its snapshot. A later write cannot alter those results. Open a new snapshot and build again for a new head. Drop all readers and search handles before purge.
 
 ```sh
-graphdb search build.graph handoff "build passed"
-graphdb search build.graph main '"build pending"' 1
-graphdb hybrid build.graph main query.json
+tantu search build.graph handoff "build passed"
+tantu search build.graph main '"build pending"' 1
+tantu hybrid build.graph main query.json
 ```
 
 All unquoted terms must occur. Double quotes around the full input select phrase matching. Punctuation follows Tantivy's default tokenizer. The CLI returns up to 20 keyword hits. The optional fourth argument selects a revision on that branch.

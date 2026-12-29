@@ -1,0 +1,65 @@
+"""Pack a native release from the workspace root and test it outside the checkout."""
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import zipfile
+from boundary import verify, verify_zip
+
+
+def output(*args):
+    return subprocess.check_output(args, text=True, encoding="utf-8")
+
+
+allowed = verify()
+target = next(line.split()[1] for line in output("rustc", "-vV").splitlines()
+              if line.startswith("host:"))
+binary = "graphdb.exe" if sys.platform == "win32" else "graphdb"
+metadata = json.loads(output("cargo", "metadata", "--locked", "--offline",
+                             "--format-version=1", "--filter-platform", target))
+release = Path(metadata["target_directory"]) / "release"
+archive = release.parent / f"tantu-alpha-{target}.zip"
+with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED, strict_timestamps=False) as bundle:
+    bundle.write(release / binary, binary)
+    if target.endswith("windows-gnu"):
+        for dll in ["libstdc++-6.dll", "libgcc_s_seh-1.dll", "libwinpthread-1.dll"]:
+            bundle.write(release / dll, dll)
+        for lib in ["libstdc++", "libgcc", "libwinpthread"]:
+            notices = list((release.parent / "cxx/mingw64/share/licenses" / lib).glob("COPYING*"))
+            if not notices:
+                raise RuntimeError(f"Missing runtime license for {lib}")
+            for notice in notices:
+                bundle.write(notice, f"licenses/{lib}/{notice.name}")
+    for path in ["LICENSE", "README.md", "Cargo.lock", "examples/context_git.py"]:
+        bundle.write(path)
+    for path in sorted(allowed):
+        if path.startswith("docs/"):
+            bundle.write(path)
+    bundle.write("crates/inspector/assets/LICENSE", "licenses/cytoscape/LICENSE")
+    deps = []
+    for package in metadata["packages"]:
+        if not package["source"]:
+            continue
+        name = f'{package["name"]}-{package["version"]}'
+        deps.append(f'{name}  {package["license"]}  {package["repository"] or ""}')
+        for file in Path(package["manifest_path"]).parent.iterdir():
+            if file.is_file() and file.name.upper().startswith(("LICENSE", "NOTICE", "COPYING")):
+                bundle.write(file, f"licenses/{name}/{file.name}")
+    bundle.writestr("THIRD-PARTY.txt", "\n".join(sorted(deps)) + "\n")
+
+verify_zip(archive, allowed)
+with tempfile.TemporaryDirectory() as temp:
+    root = Path(temp)
+    with zipfile.ZipFile(archive) as bundle:
+        bundle.extractall(root)
+    exe = root / binary
+    exe.chmod(0o755)
+    subprocess.run([exe, "demo", "build.graph"], cwd=root, check=True, timeout=60)
+    subprocess.run([sys.executable, "examples/context_git.py", exe, "--scripted"],
+                   cwd=root, check=True, timeout=90)
+
+digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+archive.with_suffix(".zip.sha256").write_text(f"{digest}  {archive.name}\n", encoding="ascii")
+print(archive.name, digest)

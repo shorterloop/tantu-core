@@ -1,0 +1,20 @@
+[package]
+name = "search"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+query = {path="../query"}
+graph-model = { path = "../graph-model" }
+core-storage = { path = "../core-storage" }
+tantivy = { version = "0.27", default-features = false, features = ["lz4-compression"] }
+usearch = { version = "2.26.6", default-features = false }
+
+[dev-dependencies]
+getrandom = "0.3"
+tempfile = "3"

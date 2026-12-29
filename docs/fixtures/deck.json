@@ -1,0 +1,18 @@
+{
+  "stream": 7, "previous": 0, "cursor": 1,
+  "changes": [
+    {"id": 8101, "version": 1, "document": {
+      "source": "deck-01", "observed_at": 1780000000000000,
+      "extraction": "slide text", "confirmed": true,
+      "locator": {"slide": {"Integer": 6}},
+      "text": "Cache activation requires a rebuild.",
+      "vector": {"model":"demo-v1","metric":"cosine","values":[1,0,0]}
+    }},
+    {"id": 8102, "version": 1, "document": {
+      "source": "notes-02", "observed_at": 1780000000000010,
+      "extraction": "manual", "confirmed": false,
+      "text": "Run nightly checks.",
+      "vector": {"model":"demo-v1","metric":"cosine","values":[0,1,0]}
+    }}
+  ]
+}

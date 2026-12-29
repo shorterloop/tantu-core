@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Tantu · Graph inspector</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: #192f34;
+        background: #f8faf9;
+        font:
+          14px/1.5 system-ui,
+          sans-serif;
+      }
+      header,
+      nav,
+      footer,
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header {
+        background: #122d32;
+        color: white;
+        padding: 13px 22px;
+      }
+      header b {
+        font-size: 21px;
+        letter-spacing: -0.7px;
+      }
+      header span {
+        color: #c3d6d5;
+      }
+      .logo {
+        width: 29px;
+        height: 29px;
+      }
+      .badge {
+        margin-left: auto;
+        font-size: 12px;
+        letter-spacing: 0.5px;
+        color: #90e1c4;
+      }
+      nav,
+      footer {
+        padding: 12px 20px;
+        background: white;
+        border-bottom: 1px solid #d5dedd;
+      }
+      input,
+      select,
+      button {
+        accent-color: #147568;
+        border: 1px solid #c9d6d4;
+        color: inherit;
+        padding: 8px 10px;
+        background: white;
+        border-radius: 6px;
+        font: inherit;
+        max-width: 100%;
+      }
+      button {
+        cursor: pointer;
+        font-weight: 550;
+      }
+      button:hover {
+        background: #eff6f5;
+      }
+      button:disabled {
+        opacity: 0.42;
+        cursor: default;
+      }
+      label {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 13px;
+        font-weight: 550;
+      }
+      #history {
+        width: 130px;
+      }
+      #query {
+        min-width: 215px;
+        flex: 1;
+      }
+      main {
+        display: grid;
+        grid-template-columns: 1fr 315px;
+        flex: 1;
+        min-height: 360px;
+      }
+      body {
+        display: flex;
+        flex-direction: column;
+        height: 100dvh;
+      }
+      #stage {
+        position: relative;
+        background: radial-gradient(#d8e3df 0.85px, transparent 1px) 0 0/19px
+          19px;
+      }
+      #cy {
+        position: absolute;
+        inset: 0;
+      }
+      aside {
+        background: white;
+        border-left: 1px solid #d5dedd;
+        padding: 20px;
+        overflow: auto;
+        min-width: 0;
+      }
+      small,
+      h3 {
+        display: block;
+        color: #567272;
+        font-size: 11px;
+        letter-spacing: 1.1px;
+        text-transform: uppercase;
+        font-weight: 650;
+      }
+      h2 {
+        font-size: 20px;
+        line-height: 1.25;
+        overflow-wrap: anywhere;
+        margin: 8px 0 18px;
+      }
+      p {
+        color: #576c6c;
+      }
+      pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font:
+          12px/1.6 ui-monospace,
+          monospace;
+        background: #f1f5f4;
+        border-radius: 6px;
+        padding: 12px;
+      }
+      #legend button {
+        display: flex;
+        width: 100%;
+        margin: 5px 0;
+        align-items: center;
+        text-align: left;
+        overflow-wrap: anywhere;
+        gap: 10px;
+        border: 0;
+      }
+      i {
+        border-radius: 50%;
+        height: 10px;
+        min-width: 10px;
+        background: var(--color);
+      }
+      #legend span {
+        margin-left: auto;
+        font-weight: 400;
+      }
+      footer {
+        border-top: 1px solid #d5dedd;
+        font-size: 12px;
+        padding: 8px 18px;
+      }
+      #status {
+        margin-right: auto;
+      }
+      #tools {
+        position: absolute;
+        bottom: 15px;
+        left: 15px;
+        display: flex;
+        gap: 5px;
+      }
+      #comparebar {
+        background: #eef6f3;
+      }
+      #comparebar span {
+        font-weight: 600;
+      }
+      #date {
+        width: 162px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 800px) {
+        main {
+          grid-template-columns: 1fr;
+          grid-template-rows: minmax(370px, 1fr) auto;
+        }
+        body {
+          height: auto;
+        }
+        aside {
+          border-top: 1px solid #d5dedd;
+        }
+        .badge {
+          display: none;
+        }
+        header,
+        nav {
+          padding: 10px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <svg class="logo" viewBox="0 0 32 32" fill="#80dfbf">
+        <path
+          d="M6 7L26 9L15 25Z"
+          stroke="#80dfbf"
+          stroke-width="2"
+          fill="none"
+        />
+        <circle cx="6" cy="7" r="5" />
+        <circle cx="26" cy="9" r="5" />
+        <circle cx="15" cy="25" r="5" /></svg
+      ><b>Tantu</b><span>Graph inspector</span
+      ><span class="badge">● &nbsp; LOCAL &nbsp; / &nbsp; READ ONLY</span
+      ><button id="refresh" style="color: #193838">Refresh</button>
+    </header>
+    <nav>
+      <label
+        >Branch
+        <select id="branch"></select
+      ></label>
+      <label
+        >Revision <input type="range" id="history" min="0" step="1" /><output
+          id="revision"
+        ></output
+      ></label>
+      <label><input type="checkbox" id="compare" />Compare</label>
+      <label
+        >Effective <input type="date" id="date" title="At midnight UTC"
+      /></label>
+      <input
+        id="query"
+        type="search"
+        placeholder="Find a label, name or property"
+        aria-label="Filter graph"
+      />
+    </nav>
+    <nav id="comparebar" hidden>
+      <label
+        >Earlier view
+        <select id="other"></select></label
+      ><label
+        >Revision
+        <select id="before"></select
+      ></label>
+      <span style="color: #087651">+ Added</span
+      ><span style="color: #b43e43">− Deleted</span
+      ><span style="color: #996000">~ Modified</span><span id="counts"></span>
+    </nav>
+    <main>
+      <div id="stage">
+        <div id="cy"></div>
+        <div id="tools">
+          <button id="fit">Fit graph</button
+          ><button id="reset" hidden>All nodes</button>
+        </div>
+      </div>
+      <aside>
+        <small id="type">Snapshot</small>
+        <h2 id="name">Explore connections</h2>
+        <section id="details"></section>
+        <div id="legend"></div>
+      </aside>
+    </main>
+    <footer>
+      <span id="status" role="status">Opening local graph…</span
+      ><button id="prev">Previous</button><span id="page"></span
+      ><button id="next">Next</button>
+    </footer>
+    <script src="/canvas.js"></script>
+    <script src="/app.js"></script>
+  </body>
+</html>

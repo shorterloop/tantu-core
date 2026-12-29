@@ -1,5 +1,6 @@
 .github/workflows/rust.yml
 .gitignore
+CONTRIBUTING.md
 Cargo.lock
 Cargo.toml
 LICENSE
@@ -68,9 +69,13 @@ docs/protected-retrieval.md
 docs/quickstart.md
 docs/release.md
 docs/retrieval.md
+docs/roadmap.md
 docs/tantu.jpeg
 examples/context_git.py
+examples/lookup.py
+examples/review.py
 release-files.txt
+scripts/bench_cli.py
 scripts/boundary.py
 scripts/package.py
 scripts/record.py

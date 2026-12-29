@@ -34,7 +34,9 @@ with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED, strict_timestamps=False
                 raise RuntimeError(f"Missing runtime license for {lib}")
             for notice in notices:
                 bundle.write(notice, f"licenses/{lib}/{notice.name}")
-    for path in ["LICENSE", "README.md", "Cargo.lock", "examples/context_git.py"]:
+    for path in ["LICENSE", "README.md", "Cargo.lock", "CONTRIBUTING.md",
+                 "examples/context_git.py", "examples/lookup.py", "examples/review.py",
+                 "scripts/bench_cli.py"]:
         bundle.write(path)
     for path in sorted(allowed):
         if path.startswith("docs/"):
@@ -69,6 +71,9 @@ with tempfile.TemporaryDirectory() as temp:
         bundle.extractall(root)
     exe = root / binary
     exe.chmod(0o755)
+    for example in ["lookup", "review"]:
+        subprocess.run([sys.executable, f"examples/{example}.py", exe],
+                       cwd=root, check=True, timeout=90)
     subprocess.run([exe, "demo", "build.graph"], cwd=root, check=True, timeout=60)
     subprocess.run([sys.executable, "examples/context_git.py", exe, "--scripted"],
                    cwd=root, check=True, timeout=90)

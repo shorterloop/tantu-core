@@ -1,6 +1,14 @@
 # Tantu alpha in five minutes
 
-Start with the native ZIP and its SHA-256 file from the **Rust** workflow for your platform. Unpack the inner ZIP into an empty directory and open a terminal there. The examples use synthetic inputs, local processes and no account or API key. Python 3.10+ is needed only for the two-client example. No pip dependencies.
+Download the ZIP for your platform and its matching .sha256 file from the [public alpha](https://github.com/shorterloop/tantu-core/releases/tag/v0.1.0-alpha.1). The builds are unsigned. In a directory containing just that pair, check the hash before extracting.
+
+| Platform | ZIP name contains | Verify |
+| --- | --- | --- |
+| Windows x64 (PowerShell) | x86_64-pc-windows-msvc | Compare `Get-FileHash *.zip -Algorithm SHA256` with `Get-Content *.sha256` |
+| macOS (Apple Silicon) | aarch64-apple-darwin | `shasum -a 256 -c *.sha256` |
+| Linux x64 (glibc) | x86_64-unknown-linux-gnu | `sha256sum -c *.sha256` |
+
+If the digest matches, extract the ZIP into an empty directory and open a terminal there. The examples use synthetic inputs, local processes and no account or API key. Python 3.10+ is needed only for the two-client example. No pip dependencies.
 
 From a source checkout, install stable Rust and a C++ compiler (MSVC Desktop development with C++ on Windows). Run `cargo build --locked --release -p graphdb`. Substitute `./target/release/graphdb` below. The initial build can take several minutes. Use `python scripts/package.py` after the build to create and check a native bundle. CI uses the native MSVC toolchain on Windows. The alternative Windows GNU packaging path requires the three runtime DLLs in target/release and their licenses under target/cxx/mingw64/share/licenses.
 

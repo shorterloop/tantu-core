@@ -8,7 +8,11 @@ Tantu is an embedded graph database for Rust. Store nodes, edges, and their hist
 
 **Alpha** · [Apache License 2.0](LICENSE) · [Quickstart](docs/quickstart.md) · [Two-client demo](docs/handoff.txt) · [Issue tracker](https://github.com/shorterloop/tantu-core/issues)
 
-## Try a merge
+[Download the alpha](https://github.com/shorterloop/tantu-core/releases/tag/v0.1.0-alpha.1) for Windows x64, Linux x64 (glibc) or Apple Silicon macOS. Verify the SHA-256 checksum, extract the ZIP and follow the [five-minute guide](docs/quickstart.md). The builds are unsigned.
+
+[Interactive demo](https://tantudb.dev/) · [Roadmap and benchmark](docs/roadmap.md) · [Contributing](CONTRIBUTING.md)
+
+## Try a merge from source
 
 You need stable Rust with Cargo and a C++ compiler for USearch. On Windows, install the Visual Studio **Desktop development with C++** workload. Run the commands from the repository root with a fresh `build.graph` path. On Windows, use `.\target\release\graphdb.exe` for the executable.
 
@@ -88,7 +92,11 @@ The two-client demo runs offline with Python 3.10+ and the compiled CLI. It star
 
 ```sh
 python3 examples/context_git.py ./target/release/graphdb
+python3 examples/review.py ./target/release/graphdb
+python3 examples/lookup.py ./target/release/graphdb
 ```
+
+Run these scripts from the checkout. The review example compares build evidence before and after a merge. The lookup example imports the same deck twice, checks that the revision stays at 1 and locates the matching slide.
 
 ## Operating limits
 

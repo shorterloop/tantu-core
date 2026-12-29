@@ -1,7 +1,7 @@
 use std::{path::Path, process::Command};
 
 fn run(file: &Path, command: &str, args: &[&str]) -> Vec<u8> {
-    let out = Command::new(env!("CARGO_BIN_EXE_graphdb"))
+    let out = Command::new(env!("CARGO_BIN_EXE_tantu"))
         .arg(command)
         .arg(file)
         .args(args)

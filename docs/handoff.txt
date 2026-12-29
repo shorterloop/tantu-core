@@ -1,4 +1,4 @@
-$ python examples/context_git.py ./graphdb --scripted
+$ python examples/context_git.py ./tantu --scripted
 A wrote agent-1 at r2. Main still at r0. Stale source rejected.
 Stale target rejected. Fresh offline comparison
 {

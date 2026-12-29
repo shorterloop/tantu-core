@@ -1,5 +1,5 @@
 {"version": 2, "width": 120, "height": 48, "title": "Tantu alpha handoff"}
-[0.1, "o", "$ python examples/context_git.py ./graphdb --scripted\r\n"]
+[0.1, "o", "$ python examples/context_git.py ./tantu --scripted\r\n"]
 [1.66, "o", "A wrote agent-1 at r2. Main still at r0. Stale source rejected.\r\n"]
 [3.51, "o", "Stale target rejected. Fresh offline comparison\r\n"]
 [4.89, "o", "{\r\n"]

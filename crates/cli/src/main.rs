@@ -7,20 +7,20 @@ use std::io::Write as IoWrite;
 use std::process::ExitCode;
 use versioning::{Plan, merge, revert};
 
-const HELP: &str = "graphdb init FILE
-graphdb mcp FILE [--writer BRANCH]
-graphdb demo FILE
-graphdb inspect FILE
-graphdb search FILE BRANCH QUERY [REVISION]
-graphdb hybrid FILE BRANCH QUERY.json
-graphdb ingest FILE BRANCH BATCH.json
-graphdb branches FILE
-graphdb branch FILE NAME FROM_BRANCH
-graphdb import FILE BRANCH SNAPSHOT.json
-graphdb export FILE BRANCH [REVISION]
-graphdb diff FILE BEFORE AFTER
-graphdb merge FILE SOURCE TARGET [--apply SOURCE_HEAD TARGET_HEAD]
-graphdb revert FILE BRANCH CHANGESET [--apply TARGET_HEAD]
+const HELP: &str = "tantu init FILE
+tantu mcp FILE [--writer BRANCH]
+tantu demo FILE
+tantu inspect FILE
+tantu search FILE BRANCH QUERY [REVISION]
+tantu hybrid FILE BRANCH QUERY.json
+tantu ingest FILE BRANCH BATCH.json
+tantu branches FILE
+tantu branch FILE NAME FROM_BRANCH
+tantu import FILE BRANCH SNAPSHOT.json
+tantu export FILE BRANCH [REVISION]
+tantu diff FILE BEFORE AFTER
+tantu merge FILE SOURCE TARGET [--apply SOURCE_HEAD TARGET_HEAD]
+tantu revert FILE BRANCH CHANGESET [--apply TARGET_HEAD]
 BEFORE and AFTER take a branch name or @revision. Output is JSON.";
 #[derive(serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]

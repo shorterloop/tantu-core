@@ -13,7 +13,7 @@ These are proposed priorities. [Describe your workload or suggest a change](http
 
 ## CLI baseline
 
-From a source checkout, run `python3 scripts/bench_cli.py ./target/release/graphdb` or pass the path to the unpacked executable. On Windows use `python` and the path to `graphdb.exe`.
+From a source checkout, run `python3 scripts/bench_cli.py ./target/release/tantu` or pass the path to the unpacked executable. On Windows use `python` and the path to `tantu.exe`.
 
 | Operation | Median | p95 |
 | --- | ---: | ---: |

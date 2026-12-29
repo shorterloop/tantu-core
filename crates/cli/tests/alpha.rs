@@ -1,6 +1,6 @@
 use std::process::Command;
 fn cli() -> Command {
-    Command::new(env!("CARGO_BIN_EXE_graphdb"))
+    Command::new(env!("CARGO_BIN_EXE_tantu"))
 }
 #[test]
 fn no_writer_grant_for_main_and_no_protected_mcp() {

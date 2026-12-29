@@ -16,6 +16,7 @@ crates/cli/tests/workflow.rs
 crates/core-storage/Cargo.toml
 crates/core-storage/examples/depth.rs
 crates/core-storage/examples/rebuild.rs
+crates/core-storage/examples/review.rs
 crates/core-storage/examples/scale.rs
 crates/core-storage/src/lib.rs
 crates/core-storage/src/store.rs

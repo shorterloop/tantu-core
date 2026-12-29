@@ -626,22 +626,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "graphdb"
-version = "0.1.0"
-dependencies = [
- "core-storage",
- "getrandom 0.3.4",
- "graph-model",
- "inspector",
- "mcp",
- "search",
- "serde",
- "serde_json",
- "tempfile",
- "versioning",
-]
-
-[[package]]
 name = "hashbrown"
 version = "0.17.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1514,6 +1498,22 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "eac258c2c6390673f2685813afeeafcb8c4e0ee7de8dd3fc46838dcc37263f98"
 dependencies = [
  "serde",
+]
+
+[[package]]
+name = "tantu"
+version = "0.1.0"
+dependencies = [
+ "core-storage",
+ "getrandom 0.3.4",
+ "graph-model",
+ "inspector",
+ "mcp",
+ "search",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "versioning",
 ]
 
 [[package]]

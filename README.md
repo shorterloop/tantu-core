@@ -8,18 +8,18 @@ Tantu is an embedded graph database for Rust. Store nodes, edges, and their hist
 
 **Alpha** · [Apache License 2.0](LICENSE) · [Quickstart](docs/quickstart.md) · [Two-client demo](docs/handoff.txt) · [Issue tracker](https://github.com/shorterloop/tantu-core/issues)
 
-[Download the alpha](https://github.com/shorterloop/tantu-core/releases/tag/v0.1.0-alpha.1) for Windows x64, Linux x64 (glibc) or Apple Silicon macOS. Verify the SHA-256 checksum, extract the ZIP and follow the [five-minute guide](docs/quickstart.md). The builds are unsigned.
+[Download the alpha](https://github.com/shorterloop/tantu-core/releases) for Windows x64, Linux x64 (glibc) or Apple Silicon macOS. Verify the SHA-256 checksum, extract the ZIP and follow the [five-minute guide](docs/quickstart.md). The builds are unsigned.
 
 [Interactive demo](https://tantudb.dev/) · [Roadmap and benchmark](docs/roadmap.md) · [Contributing](CONTRIBUTING.md)
 
 ## Try a merge from source
 
-You need stable Rust with Cargo and a C++ compiler for USearch. On Windows, install the Visual Studio **Desktop development with C++** workload. Run the commands from the repository root with a fresh `build.graph` path. On Windows, use `.\target\release\graphdb.exe` for the executable.
+You need stable Rust with Cargo and a C++ compiler for USearch. On Windows, install the Visual Studio **Desktop development with C++** workload. Run the commands from the repository root with a fresh `build.graph` path. On Windows, use `.\target\release\tantu.exe` for the executable.
 
 ```sh
-cargo build --locked --release -p graphdb
-./target/release/graphdb demo build.graph
-./target/release/graphdb merge build.graph handoff main
+cargo build --locked --release -p tantu
+./target/release/tantu demo build.graph
+./target/release/tantu merge build.graph handoff main
 ```
 
 The demo creates a `Build` node connected to a `Module` by a `checks` edge. The merge command prints a JSON preview and leaves both branches unchanged.
@@ -32,16 +32,18 @@ The demo creates a `Build` node connected to a `Module` by a `checks` edge. The 
 Inspect `changes.nodes` and `conflicts`. If the preview shows `source: 2` and `target: 1` with no conflicts, apply it and search both revisions.
 
 ```sh
-./target/release/graphdb merge build.graph handoff main --apply 2 1
-./target/release/graphdb search build.graph main passed
-./target/release/graphdb search build.graph main pending 1
+./target/release/tantu merge build.graph handoff main --apply 2 1
+./target/release/tantu search build.graph main passed
+./target/release/tantu search build.graph main pending 1
 ```
 
 The merge returns revision `3`. Both searches find node `1`. The first cites the updated build log. The second reads the original evidence at revision `1`. If either branch moves after review, Tantu rejects the merge. Run the preview again before retrying.
 
-To browse the graph, run `./target/release/graphdb inspect build.graph` and open the local URL it prints. Stop the inspector with Ctrl+C.
+To browse the graph, run `./target/release/tantu inspect build.graph` and open the local URL it prints. Stop the inspector with Ctrl+C.
 
 ## Embed Tantu in Rust
+
+After creating `build.graph` above, run `cargo run --locked --release -p core-storage --example review` once from the repository root. The [ten-line example](crates/core-storage/examples/review.rs) forks a branch called `review` from the current revision of `main` and verifies its starting point.
 
 The crates are built from source. For an application next to a checkout named `tantu-core`, add these path dependencies to your `Cargo.toml`.
 
@@ -91,9 +93,9 @@ fn main() -> Result<()> {
 The two-client demo runs offline with Python 3.10+ and the compiled CLI. It starts a writer and a reader, tests stale approvals, and repeats the handoff from a copy of the closed graph.
 
 ```sh
-python3 examples/context_git.py ./target/release/graphdb
-python3 examples/review.py ./target/release/graphdb
-python3 examples/lookup.py ./target/release/graphdb
+python3 examples/context_git.py ./target/release/tantu
+python3 examples/review.py ./target/release/tantu
+python3 examples/lookup.py ./target/release/tantu
 ```
 
 Run these scripts from the checkout. The review example compares build evidence before and after a merge. The lookup example imports the same deck twice, checks that the revision stays at 1 and locates the matching slide.

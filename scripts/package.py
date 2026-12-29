@@ -16,7 +16,7 @@ def output(*args):
 allowed = verify()
 target = next(line.split()[1] for line in output("rustc", "-vV").splitlines()
               if line.startswith("host:"))
-binary = "graphdb.exe" if sys.platform == "win32" else "graphdb"
+binary = "tantu.exe" if sys.platform == "win32" else "tantu"
 metadata = json.loads(output("cargo", "metadata", "--locked", "--offline",
                              "--format-version=1", "--filter-platform", target))
 release = Path(metadata["target_directory"]) / "release"

@@ -12,12 +12,43 @@ Tantu is an embedded graph database for Rust. Store nodes, edges, and their hist
 
 [Interactive demo](https://tantudb.dev/) · [Roadmap and benchmark](docs/roadmap.md) · [Contributing](CONTRIBUTING.md)
 
+## Start with the Rust library
+
+With stable Rust and a checkout of `tantu-core` beside your app, add one dependency to your app's `Cargo.toml`. The library runs in process without a server, MCP, or the CLI's C++ search engine. The crate is available from source while we prepare for crates.io.
+
+```toml
+[dependencies]
+tantu = { path = "../tantu-core/crates/tantu" }
+```
+
+Put this in `src/main.rs` and run `cargo run`. Each run adds two nodes and one directed edge in a single revision.
+
+```rust
+use tantu::{Graph, Result};
+
+fn main() -> Result<()> {
+    let db = Graph::open_or_create("contacts.graph")?;
+    let (person, company) = db.write(|tx| {
+        let p = tx.node("Person", [("name", "Mira")])?;
+        let c = tx.node("Company", [("name", "Cedar")])?;
+        tx.connect(p, "WORKS_AT", c)?;
+        Ok((p, c))
+    })?;
+    assert_eq!(db.neighbors(person, "WORKS_AT")?, vec![company]);
+    Ok(())
+}
+```
+
+Keep the returned IDs to look up records with `get_node` or `get_edge`. Names can repeat. `neighbors` returns distinct destinations of outgoing edges of the given type.
+
+Single edits like `db.set(person, "active", true)?` commit automatically on `main`. Use `remove` to drop a property and `delete` to remove a record from the current graph. Earlier revisions retain their history. Inside `write`, you can read staged edits. A failed operation or a concurrent change to the branch head aborts the batch. Tantu never reruns the closure.
+
 ## Try a merge from source
 
 You need stable Rust with Cargo and a C++ compiler for USearch. On Windows, install the Visual Studio **Desktop development with C++** workload. Run the commands from the repository root with a fresh `build.graph` path. On Windows, use `.\target\release\tantu.exe` for the executable.
 
 ```sh
-cargo build --locked --release -p tantu
+cargo build --locked --release -p tantu-cli
 ./target/release/tantu demo build.graph
 ./target/release/tantu merge build.graph handoff main
 ```
@@ -41,7 +72,7 @@ The merge returns revision `3`. Both searches find node `1`. The first cites the
 
 To browse the graph, run `./target/release/tantu inspect build.graph` and open the local URL it prints. Stop the inspector with Ctrl+C.
 
-## Embed Tantu in Rust
+## Low-level Rust API for branches and history
 
 After creating `build.graph` above, run `cargo run --locked --release -p core-storage --example review` once from the repository root. The [ten-line example](crates/core-storage/examples/review.rs) forks a branch called `review` from the current revision of `main` and verifies its starting point.
 
@@ -108,7 +139,7 @@ Run these scripts from the checkout. The review example compares build evidence 
 
 ## Development
 
-The [embedding audit](docs/embedding-audit.md) measures a standalone Rust address book. The [embedded database PRD](docs/embedded-database-prd.md) proposes a simpler library API. For the current API, use [Embed Tantu in Rust](#embed-tantu-in-rust).
+The [embedding audit](docs/embedding-audit.md) measures the original low-level address book. See the [embedded database PRD](docs/embedded-database-prd.md) for the plan and the [Rust example](#start-with-the-rust-library) for the current API.
 
 ```sh
 cargo fmt --all --check

@@ -44,6 +44,46 @@ fn apply(
 }
 
 #[test]
+fn insert_only_checks_sibling_history_at_commit() -> Result<()> {
+    let dir = tempdir().unwrap();
+    let db = Store::create(dir.path().join("ids.graph"))?;
+    let base = apply(
+        &db,
+        "main",
+        [Mutation::PutNode(node(1)), Mutation::PutNode(node(2))],
+    )?;
+    db.fork("side", base)?;
+    let mut pending = db.begin_head("main")?;
+    pending.insert_new(Mutation::PutNode(node(9)))?;
+    pending.insert_new(Mutation::PutNode(node(10)))?;
+    assert!(matches!(
+        pending.insert_new(Mutation::PutNode(node(10))),
+        Err(Error::Conflicts)
+    ));
+    apply(
+        &db,
+        "side",
+        [Mutation::PutNode(node(9)), Mutation::PutEdge(edge(8, 2))],
+    )?;
+    assert!(matches!(pending.commit(), Err(Error::Conflicts)));
+    apply(
+        &db,
+        "side",
+        [
+            Mutation::DeleteNode(NodeId(9)),
+            Mutation::DeleteEdge(EdgeId(8)),
+        ],
+    )?;
+    for mutation in [Mutation::PutNode(node(9)), Mutation::PutEdge(edge(8, 2))] {
+        let mut tx = db.begin_head("main")?;
+        tx.insert_new(mutation)?;
+        assert!(matches!(tx.commit(), Err(Error::Conflicts)));
+    }
+    assert_eq!(head(&db, "main"), base);
+    Ok(())
+}
+
+#[test]
 fn copied_file_retains_fork_and_evidence() -> Result<()> {
     let dir = tempdir().unwrap();
     let path = dir.path().join("source.graph");

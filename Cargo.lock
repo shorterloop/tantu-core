@@ -1507,6 +1507,16 @@ dependencies = [
  "core-storage",
  "getrandom 0.3.4",
  "graph-model",
+ "tempfile",
+]
+
+[[package]]
+name = "tantu-cli"
+version = "0.1.0"
+dependencies = [
+ "core-storage",
+ "getrandom 0.3.4",
+ "graph-model",
  "inspector",
  "mcp",
  "search",

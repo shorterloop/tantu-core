@@ -75,6 +75,27 @@ pub enum Value {
     Bytes(Vec<u8>),
 }
 
+impl From<&str> for Value {
+    fn from(value: &str) -> Self {
+        Self::Text(value.to_owned())
+    }
+}
+
+macro_rules! value_from {
+    ($ty:ty, $variant:ident) => {
+        impl From<$ty> for Value {
+            fn from(value: $ty) -> Self {
+                Self::$variant(value)
+            }
+        }
+    };
+}
+value_from!(String, Text);
+value_from!(i64, Integer);
+value_from!(bool, Boolean);
+value_from!(Instant, Timestamp);
+value_from!(Vec<u8>, Bytes);
+
 #[derive(serde::Serialize, serde::Deserialize, Debug, Clone, PartialEq, Eq)]
 pub struct Evidence {
     pub source: String,

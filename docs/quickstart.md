@@ -12,7 +12,7 @@ The CLI is called `tantu` starting with alpha.2. If you have alpha.1, rename the
 
 If the digest matches, extract the ZIP into an empty directory and open a terminal there. The examples use synthetic inputs, local processes and no account or API key. Python 3.10+ is needed only for the two-client example. No pip dependencies.
 
-From a source checkout, install stable Rust and a C++ compiler (MSVC Desktop development with C++ on Windows). Run `cargo build --locked --release -p tantu`. Substitute `./target/release/tantu` below. The initial build can take several minutes. Use `python scripts/package.py` after the build to create and check a native bundle. CI uses the native MSVC toolchain on Windows. The alternative Windows GNU packaging path requires the three runtime DLLs in target/release and their licenses under target/cxx/mingw64/share/licenses.
+From a source checkout, install stable Rust and a C++ compiler (MSVC Desktop development with C++ on Windows). Run `cargo build --locked --release -p tantu-cli`. Substitute `./target/release/tantu` below. The initial build can take several minutes. Use `python scripts/package.py` after the build to create and check a native bundle. CI uses the native MSVC toolchain on Windows. The alternative Windows GNU packaging path requires the three runtime DLLs in target/release and their licenses under target/cxx/mingw64/share/licenses.
 
 ## 1. Explore a graph
 

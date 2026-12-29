@@ -59,6 +59,21 @@ pub struct Store {
     codec: Codec,
 }
 impl Store {
+    /// Pin the current head once. Commit still checks it under the writer lock.
+    pub fn begin_head(&self, branch: &str) -> Result<Write<'_>> {
+        Ok(Write {
+            fresh: BTreeSet::new(),
+            import_meta: BTreeMap::new(),
+            merge: None,
+            checkpoint: None,
+            store: self,
+            branch: branch.into(),
+            base: self.snapshot(branch, AsOf::Head)?,
+            nodes: BTreeMap::new(),
+            edges: BTreeMap::new(),
+        })
+    }
+
     /// Pin a branch head without taking a write-capable handle.
     pub fn inspect(path: impl AsRef<Path>, branch: &str) -> Result<View> {
         Self::inspect_with_key(path, branch, None)
@@ -259,6 +274,7 @@ impl Snapshot for View {
 }
 
 pub struct Write<'a> {
+    fresh: BTreeSet<Entity>,
     import_meta: BTreeMap<String, u128>,
     merge: Option<(Branch, bool)>,
     checkpoint: Option<feed::Checkpoint>,
@@ -270,6 +286,66 @@ pub struct Write<'a> {
 }
 
 impl Write<'_> {
+    /// Include staged changes and deletions when reading a node.
+    pub fn node(&self, id: NodeId) -> Result<Option<Node>> {
+        match self.nodes.get(&id) {
+            Some(value) => Ok(value.clone()),
+            None => self.base.node(id),
+        }
+    }
+
+    /// Include staged changes and deletions when reading an edge.
+    pub fn edge(&self, id: EdgeId) -> Result<Option<Edge>> {
+        match self.edges.get(&id) {
+            Some(value) => Ok(value.clone()),
+            None => self.base.edge(id),
+        }
+    }
+
+    /// Reserve an insert-only identity through commit, including subsequent
+    /// patches or deletes within this batch. Ordinary stage remains an upsert.
+    pub fn insert_new(&mut self, mutation: Mutation) -> Result<()> {
+        let entity = match &mutation {
+            Mutation::PutNode(n) if !self.nodes.contains_key(&n.id) => Entity::Node(n.id),
+            Mutation::PutEdge(e) if !self.edges.contains_key(&e.id) => Entity::Edge(e.id),
+            Mutation::PutNode(_) | Mutation::PutEdge(_) => return Err(Error::Conflicts),
+            _ => return Err(Error::InvalidSelection),
+        };
+        self.fresh.insert(entity);
+        self.stage(mutation)
+    }
+
+    fn check_fresh(&self, tx: &redb::WriteTransaction) -> Result<()> {
+        if self.fresh.is_empty() {
+            return Ok(());
+        }
+        // A head check alone misses a concurrent insert on a sibling branch.
+        // Check all stored revisions under the same writer lock as publication.
+        let nodes = tx.open_table(NODES)?;
+        let edges = tx.open_table(EDGES)?;
+        let meta = tx.open_table(META)?;
+        for entity in &self.fresh {
+            let (records, id) = match entity {
+                Entity::Node(id) => {
+                    if meta.get(format!("blocked/{}", id.0).as_str())?.is_some() {
+                        return Err(Error::ForgottenSource);
+                    }
+                    (&nodes, id.0)
+                }
+                Entity::Edge(id) => (&edges, id.0),
+            };
+            if records
+                .range((id, 0)..=(id, u64::MAX))?
+                .next()
+                .transpose()?
+                .is_some()
+            {
+                return Err(Error::Conflicts);
+            }
+        }
+        Ok(())
+    }
+
     /// Guard a reviewed source under the same lock as the target head check.
     pub fn guard_source(&mut self, source: Branch, full: bool) {
         self.merge = Some((source, full));
@@ -278,6 +354,7 @@ impl Write<'_> {
     pub fn validate_preview(&self) -> Result<()> {
         self.validate()?;
         let tx = self.store.db.begin_write()?;
+        self.check_fresh(&tx)?;
         self.store
             .check_constraints(&tx, self.base.lineage[0], Some(self))
     }
@@ -355,6 +432,7 @@ impl Transaction for Write<'_> {
                     actual: rev(parent),
                 });
             }
+            self.check_fresh(&tx)?;
             self.store.check_constraints(&tx, parent, Some(&self))?;
             let mut meta = tx.open_table(META)?;
             if let Some(checkpoint) = self.checkpoint {
@@ -453,23 +531,14 @@ impl GraphStore for Store {
         View::resolve(read, head, as_of, self.codec.clone())
     }
     fn begin(&self, branch: &str, expected: RevisionId) -> Result<Write<'_>> {
-        let base = self.snapshot(branch, AsOf::Head)?;
-        if base.revision() != expected {
+        let write = self.begin_head(branch)?;
+        if write.base.revision() != expected {
             return Err(Error::StaleHead {
                 expected,
-                actual: base.revision(),
+                actual: write.base.revision(),
             });
         }
-        Ok(Write {
-            import_meta: BTreeMap::new(),
-            merge: None,
-            checkpoint: None,
-            store: self,
-            branch: branch.into(),
-            base,
-            nodes: BTreeMap::new(),
-            edges: BTreeMap::new(),
-        })
+        Ok(write)
     }
     fn diff(&self, before: RevisionId, after: RevisionId) -> Result<Diff> {
         let a = View::resolve(

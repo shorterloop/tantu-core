@@ -20,6 +20,8 @@ binary = "graphdb.exe" if sys.platform == "win32" else "graphdb"
 metadata = json.loads(output("cargo", "metadata", "--locked", "--offline",
                              "--format-version=1", "--filter-platform", target))
 release = Path(metadata["target_directory"]) / "release"
+tantivy = next(pkg for pkg in metadata["packages"] if pkg["name"] == "tantivy")
+tantivy_license = Path(tantivy["manifest_path"]).parent / "LICENSE"
 archive = release.parent / f"tantu-alpha-{target}.zip"
 with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED, strict_timestamps=False) as bundle:
     bundle.write(release / binary, binary)
@@ -44,9 +46,20 @@ with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED, strict_timestamps=False
             continue
         name = f'{package["name"]}-{package["version"]}'
         deps.append(f'{name}  {package["license"]}  {package["repository"] or ""}')
-        for file in Path(package["manifest_path"]).parent.iterdir():
-            if file.is_file() and file.name.upper().startswith(("LICENSE", "NOTICE", "COPYING")):
-                bundle.write(file, f"licenses/{name}/{file.name}")
+        notices = [file for file in Path(package["manifest_path"]).parent.iterdir()
+                   if file.is_file() and file.name.upper().startswith(("LICENSE", "NOTICE", "COPYING"))]
+        # Some subcrates omit the workspace license from their own crate archive.
+        if not notices and package["repository"] == tantivy["repository"] and package["license"] == "MIT":
+            notices = [tantivy_license]
+        if not notices and name in {"htmlescape-0.3.1", "usearch-2.26.6",
+                                    "winapi-x86_64-pc-windows-gnu-0.4.0"}:
+            if "Apache-2.0" not in package["license"]:
+                raise RuntimeError(f"License changed for {name}")
+            notices = [Path("LICENSE")]
+        if not notices:
+            raise RuntimeError(f"Review missing license file for {name}")
+        for file in notices:
+            bundle.write(file, f"licenses/{name}/{file.name}")
     bundle.writestr("THIRD-PARTY.txt", "\n".join(sorted(deps)) + "\n")
 
 verify_zip(archive, allowed)

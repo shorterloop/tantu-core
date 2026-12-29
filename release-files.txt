@@ -58,6 +58,8 @@ crates/versioning/src/lib.rs
 crates/versioning/tests/scenario.rs
 docs/acceptance-contract.md
 docs/change-feed.md
+docs/embedded-database-prd.md
+docs/embedding-audit.md
 docs/fixtures/deck.json
 docs/fixtures/query.json
 docs/handoff.cast
@@ -72,5 +74,7 @@ docs/tantu.jpeg
 examples/context_git.py
 release-files.txt
 scripts/boundary.py
+scripts/measure_embed.py
+scripts/measure_embed.rs
 scripts/package.py
 scripts/record.py

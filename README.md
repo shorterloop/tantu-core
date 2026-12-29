@@ -6,7 +6,7 @@
 
 Tantu is an embedded graph database for Rust. Store nodes, edges, and their history in one local file. Fork a branch, inspect the exact changes, and merge them without losing the previous state.
 
-**Alpha** · [Apache License 2.0](LICENSE) · [Quickstart](docs/quickstart.md) · [Two-client demo](docs/handoff.txt)
+**Alpha** · [Apache License 2.0](LICENSE) · [Quickstart](docs/quickstart.md) · [Two-client demo](docs/handoff.txt) · [Issue tracker](https://github.com/shorterloop/tantu-core/issues)
 
 ## Try a merge
 

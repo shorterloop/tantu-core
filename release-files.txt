@@ -68,6 +68,7 @@ docs/protected-retrieval.md
 docs/quickstart.md
 docs/release.md
 docs/retrieval.md
+docs/tantu.jpeg
 examples/context_git.py
 release-files.txt
 scripts/boundary.py

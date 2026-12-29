@@ -98,6 +98,8 @@ python3 examples/context_git.py ./target/release/graphdb
 
 ## Development
 
+The [embedding audit](docs/embedding-audit.md) measures a standalone Rust address book. The [embedded database PRD](docs/embedded-database-prd.md) proposes a simpler library API. For the current API, use [Embed Tantu in Rust](#embed-tantu-in-rust).
+
 ```sh
 cargo fmt --all --check
 cargo clippy --locked --workspace --all-targets -- -D warnings

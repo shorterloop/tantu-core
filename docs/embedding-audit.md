@@ -46,6 +46,8 @@ Each run starts with a new file, two nodes and one edge. The first commit create
 | 100 | 12.7 / 16.7 | 25.1 / 32.4 | 282,624 |
 | 1,000 | 9.7 / 10.4 | 112.4 / 141.2 | 630,784 |
 
+A second clean build took 18.71 seconds and produced the same executable size. In three more fresh graphs, the median of the per-run p50s at 1,000 commits was 10.3 µs pinned and 123.7 µs fresh. This variation is why the release scorecard compares equivalent workloads on the same host.
+
 **Design consequence.** At 1,000 commits a fresh read took about 11.6 times as long as a pinned read at the median. [View::resolve](../crates/core-storage/src/store.rs) walks the parent chain. Expose a reusable read view for a screen or request. Never silently reuse an old view when a caller asks for current data. Profile long histories before choosing a storage optimization.
 
 This workload measures history depth on a tiny graph. It cannot establish throughput on large graphs, performance on other platforms, concurrency limits, crash durability or parity with another database. The repeated reads are warm. A CLI process benchmark measures different work.

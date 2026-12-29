@@ -1,0 +1,96 @@
+$ python examples/context_git.py ./graphdb --scripted
+A wrote agent-1 at r2. Main still at r0. Stale source rejected.
+Stale target rejected. Fresh offline comparison
+{
+  "base": 0,
+  "changes": {
+    "edges": [],
+    "nodes": [
+      {
+        "after": {
+          "facts": {
+            "evidence": [
+              {
+                "locator": {
+                  "paragraph": {
+                    "Integer": 2
+                  }
+                },
+                "observed_at": null,
+                "source": "design-review",
+                "version": "1"
+              }
+            ],
+            "properties": {
+              "summary": {
+                "Text": "Keep decision 1 with provenance"
+              }
+            },
+            "validity": [
+              null,
+              null
+            ]
+          },
+          "id": 1,
+          "labels": [
+            "Decision"
+          ]
+        },
+        "before": null
+      }
+    ]
+  },
+  "conflicts": [],
+  "source": 2,
+  "target": 3
+}
+Fixture host approves reviewed heads (scripted)
+B saw main r4 on the next request. Exact diff verified.
+Closed both clients. Copying only the graph and restarting.
+A wrote agent-2 at r6. Main still at r4. Stale source rejected.
+Stale target rejected. Fresh offline comparison
+{
+  "base": 4,
+  "changes": {
+    "edges": [],
+    "nodes": [
+      {
+        "after": {
+          "facts": {
+            "evidence": [
+              {
+                "locator": {
+                  "paragraph": {
+                    "Integer": 2
+                  }
+                },
+                "observed_at": null,
+                "source": "design-review",
+                "version": "2"
+              }
+            ],
+            "properties": {
+              "summary": {
+                "Text": "Keep decision 2 with provenance"
+              }
+            },
+            "validity": [
+              null,
+              null
+            ]
+          },
+          "id": 2,
+          "labels": [
+            "Decision"
+          ]
+        },
+        "before": null
+      }
+    ]
+  },
+  "conflicts": [],
+  "source": 6,
+  "target": 7
+}
+Fixture host approves reviewed heads (scripted)
+B saw main r8 on the next request. Exact diff verified.

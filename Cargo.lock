@@ -1509,6 +1509,7 @@ dependencies = [
  "graph-model",
  "query",
  "tempfile",
+ "versioning",
 ]
 
 [[package]]

@@ -18,13 +18,15 @@
 //! # Ok(())
 //! # }
 //! ```
+mod history;
 mod traversal;
-use core_storage::{AsOf, GraphStore, Mutation, Snapshot, Store, Transaction, Write};
 pub use core_storage::{Entity, Error as StorageError};
+use core_storage::{GraphStore, Mutation, Store, Transaction, Write};
 pub use graph_model::{
     Edge, EdgeId, Evidence, Facts, GraphId, Instant, Node, NodeId, RevisionId, Validity, Value,
 };
-use std::collections::{BTreeMap, BTreeSet};
+pub use history::{AsOf, Branch, Change, Conflict, Diff, Review, View};
+use std::collections::BTreeMap;
 use std::io::ErrorKind;
 use std::path::Path;
 pub use traversal::{Direction, GraphPath, Matches, Query};
@@ -56,7 +58,7 @@ impl std::fmt::Display for Error {
         match self {
             Self::Missing(id) => write!(f, "Missing {id:?}"),
             Self::InvalidName => {
-                f.write_str("A label, relationship type or property name cannot be blank")
+                f.write_str("A branch, label, relationship type or property name cannot be blank")
             }
             Self::DuplicateProperty => f.write_str("Duplicate property key"),
             Self::File(kind) => write!(f, "Graph file error ({kind})"),
@@ -121,38 +123,38 @@ impl Graph {
     }
 
     pub fn revision(&self) -> Result<RevisionId> {
-        Ok(self.0.snapshot("main", AsOf::Head)?.revision())
+        Ok(self.view()?.revision())
     }
 
     pub fn get_node(&self, id: NodeId) -> Result<Option<Node>> {
-        Ok(self.0.snapshot("main", AsOf::Head)?.node(id)?)
+        self.view()?.get_node(id)
     }
 
     pub fn get_edge(&self, id: EdgeId) -> Result<Option<Edge>> {
-        Ok(self.0.snapshot("main", AsOf::Head)?.edge(id)?)
+        self.view()?.get_edge(id)
     }
 
     /// Distinct outgoing targets sorted by ID. Includes all effective intervals.
     /// An absent start node is an error. Collects the full outgoing adjacency.
     pub fn neighbors(&self, id: NodeId, kind: &str) -> Result<Vec<NodeId>> {
-        check_name(kind)?;
-        let view = self.0.snapshot("main", AsOf::Head)?;
-        view.node(id)?.ok_or(Error::Missing(id.into()))?;
-        Ok(view
-            .outgoing(id)?
-            .into_iter()
-            .filter(|e| e.kind == kind)
-            .map(|e| e.to)
-            .collect::<BTreeSet<_>>()
-            .into_iter()
-            .collect())
+        self.view()?.neighbors(id, kind)
     }
 
     /// Execute once against a pinned head. Errors abort all staged operations.
     /// A concurrent commit returns StorageError::StaleHead without replaying the closure.
     pub fn write<T>(&self, edit: impl FnOnce(&mut Batch<'_>) -> Result<T>) -> Result<T> {
+        self.write_on("main", edit)
+    }
+
+    /// Commit once to a named branch. Return a stale-head error if it moves.
+    pub fn write_on<T>(
+        &self,
+        branch: &str,
+        edit: impl FnOnce(&mut Batch<'_>) -> Result<T>,
+    ) -> Result<T> {
+        check_name(branch)?;
         let mut batch = Batch {
-            inner: self.0.begin_head("main")?,
+            inner: self.0.begin_head(branch)?,
             dirty: false,
             failed: false,
         };
@@ -182,6 +184,11 @@ impl Graph {
     /// Patch one property on a node or edge, preserving other facts.
     pub fn set(&self, id: impl Into<Entity>, key: &str, value: impl Into<Value>) -> Result<()> {
         self.write(|tx| tx.set(id, key, value))
+    }
+
+    /// Set the half-open effective interval without changing other facts.
+    pub fn set_validity(&self, id: impl Into<Entity>, validity: Validity) -> Result<()> {
+        self.write(|tx| tx.set_validity(id, validity))
     }
 
     /// Return the old value, or None without a commit if the key was absent.
@@ -297,28 +304,50 @@ impl Batch<'_> {
         self.patch(id.into(), key, None)
     }
 
+    pub fn set_validity(&mut self, id: impl Into<Entity>, validity: Validity) -> Result<()> {
+        self.edit_facts(id.into(), |facts| {
+            let changed = facts.validity != validity;
+            facts.validity = validity;
+            Ok(((), changed))
+        })
+    }
+
     fn patch(&mut self, id: Entity, key: &str, value: Option<Value>) -> Result<Option<Value>> {
-        self.run(|tx| {
+        self.edit_facts(id, |facts| {
             check_name(key)?;
-            let mut mutation = match id {
-                Entity::Node(n) => Mutation::PutNode(tx.inner.node(n)?.ok_or(Error::Missing(id))?),
-                Entity::Edge(e) => Mutation::PutEdge(tx.inner.edge(e)?.ok_or(Error::Missing(id))?),
-            };
-            let properties = match &mut mutation {
-                Mutation::PutNode(n) => &mut n.facts.properties,
-                Mutation::PutEdge(e) => &mut e.facts.properties,
-                _ => unreachable!(),
-            };
+            let properties = &mut facts.properties;
             if properties.get(key) == value.as_ref() {
-                return Ok(value);
+                return Ok((value, false));
             }
             let old = match value {
                 Some(v) => properties.insert(key.to_owned(), v),
                 None => properties.remove(key),
             };
-            tx.inner.stage(mutation)?;
-            tx.dirty = true;
-            Ok(old)
+            Ok((old, true))
+        })
+    }
+
+    fn edit_facts<T>(
+        &mut self,
+        id: Entity,
+        edit: impl FnOnce(&mut Facts) -> Result<(T, bool)>,
+    ) -> Result<T> {
+        self.run(|tx| {
+            let mut mutation = match id {
+                Entity::Node(n) => Mutation::PutNode(tx.inner.node(n)?.ok_or(Error::Missing(id))?),
+                Entity::Edge(e) => Mutation::PutEdge(tx.inner.edge(e)?.ok_or(Error::Missing(id))?),
+            };
+            let facts = match &mut mutation {
+                Mutation::PutNode(n) => &mut n.facts,
+                Mutation::PutEdge(e) => &mut e.facts,
+                _ => unreachable!(),
+            };
+            let (result, changed) = edit(facts)?;
+            if changed {
+                tx.inner.stage(mutation)?;
+                tx.dirty = true;
+            }
+            Ok(result)
         })
     }
 

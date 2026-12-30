@@ -168,6 +168,14 @@ impl View {
     pub fn branches(&self) -> Result<Vec<Branch>> {
         branches(&self.read)
     }
+    /// UTC Unix microseconds recorded for this revision, including revision zero.
+    pub fn recorded_time(&self) -> Result<Instant> {
+        let history = self.read.open_table(HISTORY)?;
+        let entry = history
+            .get(self.lineage[0])?
+            .ok_or(Error::UnknownRevision)?;
+        Ok(Instant(entry.value().1))
+    }
     pub fn history(&self) -> Vec<RevisionId> {
         self.lineage.iter().rev().map(|r| rev(*r)).collect()
     }

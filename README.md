@@ -14,7 +14,13 @@ Tantu is an embedded graph database for Rust. Store nodes, edges, and their hist
 
 ## Start with the Rust library
 
-With stable Rust and a checkout of `tantu-core` beside your app, add one dependency to your app's `Cargo.toml`. The library runs in process without a server, MCP, or the CLI's C++ search engine. The crate is available from source while we prepare for crates.io.
+Use stable Rust. The library runs in process without a server, MCP, or the CLI's C++ search engine. For the [crates.io release](https://crates.io/crates/tantu), run this in your application directory once version 0.1.0 is indexed.
+
+```sh
+cargo add tantu
+```
+
+To use a local checkout of `tantu-core` beside your app, add this dependency to your app's `Cargo.toml` instead.
 
 ```toml
 [dependencies]
@@ -192,14 +198,14 @@ To browse the graph, run `./target/release/tantu inspect build.graph` and open t
 
 ## Low-level Rust API for branches and history
 
-After creating `build.graph` above, run `cargo run --locked --release -p core-storage --example review` once from the repository root. The [ten-line example](crates/core-storage/examples/review.rs) forks a branch called `review` from the current revision of `main` and verifies its starting point.
+After creating `build.graph` above, run `cargo run --locked --release -p tantu-storage --example review` once from the repository root. The [ten-line example](crates/core-storage/examples/review.rs) forks a branch called `review` from the current revision of `main` and verifies its starting point.
 
-The crates are built from source. For an application next to a checkout named `tantu-core`, add these path dependencies to your `Cargo.toml`.
+The low-level packages are now named `tantu-storage`, `tantu-model`, `tantu-query` and `tantu-versioning`. Keep your existing Rust imports by using aliases. For example, an application next to a checkout named `tantu-core` can use these path dependencies.
 
 ```toml
 [dependencies]
-core-storage = { path = "../tantu-core/crates/core-storage" }
-graph-model = { path = "../tantu-core/crates/graph-model" }
+core-storage = { package = "tantu-storage", path = "../tantu-core/crates/core-storage" }
+graph-model = { package = "tantu-model", path = "../tantu-core/crates/graph-model" }
 ```
 
 A snapshot pins a revision. Pass that revision to `begin` so a concurrent write to the same branch cannot silently overwrite your changes.

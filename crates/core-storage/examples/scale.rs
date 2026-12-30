@@ -1,4 +1,4 @@
-//! Run with cargo run --release -p core-storage --example scale
+//! Run with cargo run --release -p tantu-storage --example scale
 use core_storage::*;
 use graph_model::*;
 use std::time::{Duration, Instant as Clock};

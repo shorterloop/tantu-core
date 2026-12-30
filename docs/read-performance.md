@@ -53,7 +53,7 @@ From the repository root, fetch locked dependencies first. Use a new empty fixtu
 
 ```sh
 cargo fetch --locked
-cargo build --locked --release -p core-storage --example read_fixtures
+cargo build --locked --release -p tantu-storage --example read_fixtures
 mkdir target/phase5-fixtures
 cd target/phase5-fixtures
 ../release/examples/read_fixtures

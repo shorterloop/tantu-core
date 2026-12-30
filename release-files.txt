@@ -68,6 +68,7 @@ crates/versioning/src/lib.rs
 crates/versioning/tests/scenario.rs
 docs/acceptance-contract.md
 docs/change-feed.md
+docs/crates.md
 docs/embedded-database-prd.md
 docs/embedding-audit.md
 docs/fixtures/deck.json
@@ -91,6 +92,7 @@ scripts/bench_cli.py
 scripts/bench_reads.py
 scripts/bench_reads.rs
 scripts/boundary.py
+scripts/check_crates.py
 scripts/check_embed.py
 scripts/measure_embed.py
 scripts/measure_embed.rs

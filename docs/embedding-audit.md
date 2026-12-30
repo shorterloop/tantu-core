@@ -59,7 +59,7 @@ From the repository root with stable Rust, a linker and Python 3.10+ installed, 
 ```sh
 cargo fetch --locked
 python3 scripts/measure_embed.py
-cargo tree --locked --offline -p core-storage -e normal,build --prefix none
+cargo tree --locked --offline -p tantu-storage -e normal,build --prefix none
 ```
 
 [The runner](../scripts/measure_embed.py) creates a disposable external Cargo project, seeds its lockfile from the workspace, resolves the consumer offline and runs it against three fresh files. It prints the actual resolved packages. For the other rows substitute the root package name in the tree command. Count distinct name/version pairs after removing repeat markers. Use `graphdb` for the audited main CLI and `tantu` for alpha.2.

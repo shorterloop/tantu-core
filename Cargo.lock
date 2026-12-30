@@ -268,19 +268,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "core-storage"
-version = "0.1.0"
-dependencies = [
- "chacha20poly1305",
- "getrandom 0.3.4",
- "graph-model",
- "redb",
- "serde",
- "serde_json",
- "tempfile",
-]
-
-[[package]]
 name = "cpufeatures"
 version = "0.2.17"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -619,13 +606,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "graph-model"
-version = "0.1.0"
-dependencies = [
- "serde",
-]
-
-[[package]]
 name = "hashbrown"
 version = "0.17.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -749,13 +729,13 @@ name = "inspector"
 version = "0.1.0"
 dependencies = [
  "axum",
- "core-storage",
  "getrandom 0.3.4",
- "graph-model",
  "serde",
  "serde_json",
+ "tantu-model",
+ "tantu-storage",
+ "tantu-versioning",
  "tokio",
- "versioning",
 ]
 
 [[package]]
@@ -852,10 +832,10 @@ checksum = "47e1ffaa40ddd1f3ed91f717a33c8c0ee23fff369e3aa8772b9605cc1d22f4c3"
 name = "mcp"
 version = "0.1.0"
 dependencies = [
- "core-storage",
- "graph-model",
  "serde_json",
- "versioning",
+ "tantu-model",
+ "tantu-storage",
+ "tantu-versioning",
 ]
 
 [[package]]
@@ -1021,15 +1001,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "query"
-version = "0.1.0"
-dependencies = [
- "core-storage",
- "graph-model",
- "tempfile",
-]
-
-[[package]]
 name = "quote"
 version = "1.0.47"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1187,11 +1158,11 @@ checksum = "d68f2ec51b097e4c1a75b681a8bec621909b5e91f15bb7b840c4f2f7b01148b2"
 name = "search"
 version = "0.1.0"
 dependencies = [
- "core-storage",
  "getrandom 0.3.4",
- "graph-model",
- "query",
  "tantivy",
+ "tantu-model",
+ "tantu-query",
+ "tantu-storage",
  "tempfile",
  "usearch",
 ]
@@ -1504,28 +1475,66 @@ dependencies = [
 name = "tantu"
 version = "0.1.0"
 dependencies = [
- "core-storage",
  "getrandom 0.3.4",
- "graph-model",
- "query",
+ "tantu-model",
+ "tantu-query",
+ "tantu-storage",
+ "tantu-versioning",
  "tempfile",
- "versioning",
 ]
 
 [[package]]
 name = "tantu-cli"
 version = "0.1.0"
 dependencies = [
- "core-storage",
  "getrandom 0.3.4",
- "graph-model",
  "inspector",
  "mcp",
  "search",
  "serde",
  "serde_json",
+ "tantu-model",
+ "tantu-storage",
+ "tantu-versioning",
  "tempfile",
- "versioning",
+]
+
+[[package]]
+name = "tantu-model"
+version = "0.1.0"
+dependencies = [
+ "serde",
+]
+
+[[package]]
+name = "tantu-query"
+version = "0.1.0"
+dependencies = [
+ "tantu-model",
+ "tantu-storage",
+ "tempfile",
+]
+
+[[package]]
+name = "tantu-storage"
+version = "0.1.0"
+dependencies = [
+ "chacha20poly1305",
+ "getrandom 0.3.4",
+ "redb",
+ "serde",
+ "serde_json",
+ "tantu-model",
+ "tempfile",
+]
+
+[[package]]
+name = "tantu-versioning"
+version = "0.1.0"
+dependencies = [
+ "tantu-model",
+ "tantu-storage",
+ "tempfile",
 ]
 
 [[package]]
@@ -1768,15 +1777,6 @@ name = "version_check"
 version = "0.9.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
-
-[[package]]
-name = "versioning"
-version = "0.1.0"
-dependencies = [
- "core-storage",
- "graph-model",
- "tempfile",
-]
 
 [[package]]
 name = "wasi"

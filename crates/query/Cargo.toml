@@ -1,16 +1,25 @@
 [package]
-name = "query"
+name = "tantu-query"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-publish.workspace = true
+publish = ["crates-io"]
+repository = "https://github.com/shorterloop/tantu-core"
+homepage = "https://tantudb.dev"
+readme = "../../docs/crates.md"
+keywords = ["graph", "database", "embedded", "versioning"]
+categories = ["database-implementations"]
+description = "Directed property graph traversal over Tantu snapshots"
+
+[lib]
+name = "query"
 
 [lints]
 workspace = true
 
 [dependencies]
-graph-model = { path = "../graph-model" }
-core-storage = { path = "../core-storage" }
+graph-model = { package = "tantu-model", path = "../graph-model", version = "=0.1.0" }
+core-storage = { package = "tantu-storage", path = "../core-storage", version = "=0.1.0" }
 
 
 [dev-dependencies]

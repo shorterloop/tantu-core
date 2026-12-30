@@ -34,7 +34,8 @@ public = []
 """
     for dep in deps:
         directory = (root / "crates" / dep).as_posix()
-        manifest += f'{dep} = {{ path = "{directory}" }}\n'
+        package = {"core-storage": "tantu-storage", "graph-model": "tantu-model", "query": "tantu-query"}[dep]
+        manifest += f'{dep} = {{ package = "{package}", path = "{directory}" }}\n'
     (app / "Cargo.toml").write_text(manifest, encoding="utf-8")
     env = dict(os.environ, CARGO_TARGET_DIR=str(app / "target"))
     start = time.perf_counter()

@@ -30,6 +30,13 @@ def verify():
             manifest = path.read_text(encoding="utf-8")
             if re.search(r'\bgit\s*=', manifest):
                 raise SystemExit(f"Unreviewed Git dependency in {name}")
+            # An explicit binary target points at a tracked source, not a package.
+            for target in re.findall(r'(?m)^\[\[bin\]\]\n(?:[^\[\n].*\n)*', manifest):
+                for src in re.findall(r'\bpath\s*=\s*"([^"]+)"', target):
+                    resolved = (path.parent / src).resolve().relative_to(Path.cwd()).as_posix()
+                    if not src.endswith(".rs") or resolved not in allowed:
+                        raise SystemExit(f"Unreviewed binary target: {src}")
+                manifest = manifest.replace(target, "")
             for local in re.findall(r'\bpath\s*=\s*"([^"]+)"', manifest):
                 package = (path.parent / local / "Cargo.toml").resolve()
                 if package.relative_to(Path.cwd()).as_posix() not in allowed:

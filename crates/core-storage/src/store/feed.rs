@@ -18,6 +18,18 @@ pub enum Entity {
     Node(NodeId),
     Edge(EdgeId),
 }
+
+impl From<NodeId> for Entity {
+    fn from(id: NodeId) -> Self {
+        Self::Node(id)
+    }
+}
+
+impl From<EdgeId> for Entity {
+    fn from(id: EdgeId) -> Self {
+        Self::Edge(id)
+    }
+}
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Operation {
     Create,

@@ -89,8 +89,16 @@ with sync_playwright() as pw:
         page.select_option("#layout", "circle")
         page.click("#in")
         page.click("#fit")
-        page.set_viewport_size({"width": 390, "height": 844})
-        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        for width in (320, 390):
+            page.set_viewport_size({"width": width, "height": 844})
+            page.wait_for_function(
+                """() => {
+                    const graph = document.querySelector('#cy');
+                    const canvas = graph.querySelector('canvas');
+                    return canvas && canvas.clientWidth === graph.clientWidth;
+                }"""
+            )
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.screenshot(path=root / "target/explorer-mobile.png", full_page=True)
     with tempfile.TemporaryDirectory() as tmp:
         graph = Path(tmp) / "build.graph"

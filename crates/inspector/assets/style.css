@@ -390,6 +390,7 @@ pre {
 #cy {
   position: absolute;
   inset: 0;
+  overflow: hidden;
 }
 .tools {
   position: absolute;

@@ -1,19 +1,13 @@
+use napi::bindgen_prelude::External;
 use napi_derive::napi;
 use tantu_bridge::Session;
 
 #[napi]
-#[derive(Default)]
-pub struct Handle(Session);
+pub fn create_handle() -> External<Session> {
+    External::new(Session::default())
+}
 
 #[napi]
-impl Handle {
-    #[napi(constructor)]
-    pub fn new() -> Self {
-        Self::default()
-    }
-
-    #[napi]
-    pub fn call(&mut self, request: String) -> String {
-        self.0.call(&request)
-    }
+pub fn call(handle: &mut External<Session>, request: String) -> String {
+    handle.call(&request)
 }

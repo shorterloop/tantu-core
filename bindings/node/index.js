@@ -1,5 +1,5 @@
 'use strict';
-const { Handle } = require('./tantu.node');
+const { createHandle, call } = require('./tantu.node');
 
 class TantuError extends Error {
   constructor(code, message) {
@@ -70,14 +70,14 @@ function prepare(item) {
 }
 
 class Graph {
-  #handle = new Handle();
+  #handle = createHandle();
 
   constructor(path, { mode = 'open_or_create' } = {}) {
     this.#call('open', { path, mode });
   }
 
   #call(op, args) {
-    const reply = JSON.parse(this.#handle.call(JSON.stringify({ op, ...args })));
+    const reply = JSON.parse(call(this.#handle, JSON.stringify({ op, ...args })));
     if (reply.error) throw new TantuError(reply.error, reply.message);
     return reply.value;
   }

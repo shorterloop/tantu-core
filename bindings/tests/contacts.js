@@ -1,6 +1,8 @@
 'use strict';
 const assert = require('node:assert/strict');
 const { Graph, Timestamp, TantuError } = require('tantudb');
+const native = require('tantudb/tantu.node');
+assert.throws(() => native.call({}, '{}'));
 const [a, b, edge] = require('./ids.json');
 const db = new Graph('contacts-λ.graph', { mode: 'open' });
 assert.throws(() => new Graph('contacts-λ.graph', { mode: 'create' }), TantuError);

@@ -1,0 +1,51 @@
+'use strict';
+const assert = require('node:assert/strict');
+const { Graph, Timestamp, TantuError } = require('tantudb');
+const [a, b, edge] = require('./ids.json');
+const db = new Graph('contacts-λ.graph', { mode: 'open' });
+assert.throws(() => new Graph('contacts-λ.graph', { mode: 'create' }), TantuError);
+try {
+  assert.equal(db.revision(), '1');
+  const props = db.get(a).properties;
+  assert.equal(props.name, 'Mira 🌿');
+  assert.equal(props.active, true);
+  assert.equal(props.age, 31);
+  assert.equal(props.big, 2n ** 63n - 1n);
+  assert.equal(props.when.micros, -10n);
+  assert.equal(props.__proto__, 'safe');
+  assert.deepEqual(props.photo, Buffer.from([0, 255]));
+  assert.equal(db.get(edge).from, a);
+  assert.equal(db.branches().length, 2);
+  assert.equal(db.get(a, { branch: 'draft' }).properties.name, 'Draft');
+  assert.throws(() => db.set(a, 'bad', 2 ** 53), TypeError);
+  assert.throws(() => db.write([{ op: 'node', label: 'New' }, { op: 'delete', id: '$5' }]),
+    { code: 'invalid_argument' });
+  assert.equal(db.revision(), '1');
+  const stale = db.previewMerge('draft');
+  db.set(a, 'min', -(2n ** 63n));
+  assert.throws(() => stale.apply(), { code: 'stale_head' });
+  const staleSource = db.previewMerge('draft');
+  db.write([{ op: 'set', id: a, key: 'valid', value: true }], { branch: 'draft' });
+  assert.throws(() => staleSource.apply(), { code: 'stale_head' });
+  db.set(a, 'written', new Timestamp(2n ** 60n));
+  db.set(a, 'blob', new Uint8Array([1, 2]));
+  const c = db.node('City');
+  db.connect(b, 'works', c);
+  const parallel = db.connect(a, 'works', b);
+  assert.equal(db.query(a, 'works', { result: 'edges', limit: 1 }).truncated, true);
+  assert.deepEqual(db.query(a, 'works').items, [b]);
+  assert.deepEqual(db.query(a, 'works', { result: 'paths', hops: 2 }).items[1].nodes, [a, b, c]);
+  assert.deepEqual(db.query(b, 'works', { direction: 'incoming', nodes: { active: true } }).items, [a]);
+  db.delete(parallel);
+  db.delete(db.query(b, 'works', { result: 'edges' }).items[0].id);
+  db.delete(c);
+  const plan = db.previewMerge('draft');
+  assert.deepEqual(plan.conflicts, []);
+  assert.equal(plan.changes.nodes[0].after.properties.name, 'Draft');
+  const merged = plan.apply();
+  assert.equal(db.diff('1', merged).nodes[0].after.properties.name, 'Draft');
+  assert.equal(db.previewRevert(merged).changes.nodes[0].after.properties.name, 'Mira 🌿');
+} finally {
+  db.close();
+}
+assert.throws(() => db.revision(), { code: 'closed' });

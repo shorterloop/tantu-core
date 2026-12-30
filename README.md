@@ -12,6 +12,8 @@ Tantu is an embedded graph database for Rust. Store nodes, edges, and their hist
 
 [Interactive demo](https://tantudb.dev/) · [Roadmap and benchmark](docs/roadmap.md) · [Contributing](CONTRIBUTING.md)
 
+**Python and Node.js** · [Build and try the native bindings](bindings/README.md). Both preview packages read and write the same graph files as Rust. They are available from source and as platform-specific CI artifacts.
+
 ## Start with the Rust library
 
 Use stable Rust. The library runs in process without a server, MCP, or the CLI's C++ search engine. For the [crates.io release](https://crates.io/crates/tantu), run this in your application directory once version 0.1.0 is indexed.

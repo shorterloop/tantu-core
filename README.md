@@ -8,23 +8,30 @@ Tantu is an embedded graph database for Rust. Store nodes, edges, and their hist
 
 **Alpha** · [Apache License 2.0](LICENSE) · [Quickstart](docs/quickstart.md) · [Two-client demo](docs/handoff.txt) · [Issue tracker](https://github.com/shorterloop/tantu-core/issues)
 
-[Download the alpha](https://github.com/shorterloop/tantu-core/releases) for Windows x64, Linux x64 (glibc) or Apple Silicon macOS. Verify the SHA-256 checksum, extract the ZIP and follow the [five-minute guide](docs/quickstart.md). The builds are unsigned.
-
-[Interactive demo](https://tantudb.dev/) · [Roadmap and benchmark](docs/roadmap.md) · [Contributing](CONTRIBUTING.md)
-
-**Python and Node.js** · [Build and try the native bindings](bindings/README.md). Both preview packages read and write the same graph files as Rust. They are available from source and as platform-specific CI artifacts.
-
 ## Try Graph Explorer
 
-See how a checkout request reaches a card gateway. From a current source checkout, run
+[Explore the sample in your browser](https://tantudb.dev/#explorer) or [download alpha.3](https://github.com/shorterloop/tantu-core/releases/tag/v0.1.0-alpha.3) to run it locally. The binaries are unsigned. [Verify the checksum](docs/quickstart.md), extract the ZIP and open a terminal in the extracted folder.
 
-```sh
-cargo run --locked --release -p tantu-cli -- explore
+**Windows x64 (PowerShell)**
+
+```powershell
+.\tantu.exe explore
 ```
 
-The CLI opens a temporary sample graph in your browser. Trace a path from **Storefront** to **Card gateway**, then compare the **fraud-check** branch with **main** to see where a new service enters the flow.
+**macOS (Apple Silicon) or Linux x64 (glibc)**
 
-With a CLI build that includes Explorer, run `tantu explore` for the sample or `tantu explore my.graph` for a read-only view of your own unprotected file. [Explorer guide](crates/inspector/README.md)
+```sh
+chmod +x ./tantu
+./tantu explore
+```
+
+Choose **Find path** and trace **Storefront** to **Card gateway**. Switch to **fraud-check** and compare with **main** to see how Payments adds risk screening. Press Ctrl+C in the terminal to stop Explorer.
+
+Use `tantu explore my.graph` for a read-only view of your own unprotected file. From a source checkout, run `cargo run --locked --release -p tantu-cli -- explore` for the sample. [Explorer guide](crates/inspector/README.md)
+
+[Roadmap and benchmark](docs/roadmap.md) · [Contributing](CONTRIBUTING.md)
+
+**Python and Node.js** · [Build and try the native bindings](bindings/README.md). Both preview packages read and write the same graph files as Rust. They are available from source and as platform-specific CI artifacts.
 
 ## Start with the Rust library
 

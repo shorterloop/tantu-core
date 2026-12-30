@@ -1,10 +1,8 @@
 # Tantu alpha in five minutes
 
-**Want to start with a graph you can explore?** In builds with `explore` in the CLI help, run `./tantu explore` (Windows PowerShell `.\tantu.exe explore`). The browser opens a local sample. Compare the `fraud-check` branch against `main` to see the new Risk engine. Press Ctrl+C in the terminal when finished. If your build predates Explorer, follow the CLI walkthrough below.
+[Try the checkout graph in your browser](https://tantudb.dev/#explorer) or run `tantu explore` locally with the steps below.
 
-Download the ZIP for your platform and its matching .sha256 file from [Tantu releases](https://github.com/shorterloop/tantu-core/releases). The builds are unsigned. In a directory containing just that pair, check the hash before extracting.
-
-The CLI is called `tantu` starting with alpha.2. If you have alpha.1, rename the unpacked `graphdb` to `tantu` (on Windows, `graphdb.exe` to `tantu.exe`) before following this guide.
+Download the ZIP for your platform and its matching .sha256 file from [Tantu alpha.3](https://github.com/shorterloop/tantu-core/releases/tag/v0.1.0-alpha.3). The builds are unsigned. In a directory containing just that pair, check the hash before extracting.
 
 | Platform | ZIP name contains | Verify |
 | --- | --- | --- |
@@ -14,11 +12,34 @@ The CLI is called `tantu` starting with alpha.2. If you have alpha.1, rename the
 
 If the digest matches, extract the ZIP into an empty directory and open a terminal there. The examples use synthetic inputs, local processes and no account or API key. Python 3.10+ is needed only for the two-client example. No pip dependencies.
 
+## 1. Run Graph Explorer
+
+On Windows, open PowerShell in the extracted folder and run
+
+```powershell
+.\tantu.exe explore
+```
+
+On macOS or Linux, run
+
+```sh
+chmod +x ./tantu
+./tantu explore
+```
+
+1. In your browser, choose **Find path**. Select **Storefront** and **Card gateway**, then **Trace path**. The request travels through Checkout API and Payments.
+2. Select **fraud-check** and turn on **Compare revisions** against **main**. Look for two additions (Risk engine and its incoming edge) and one modification (Payments).
+3. Press Ctrl+C in the terminal to stop the session and remove the temporary sample.
+
+To open an unprotected file, run `./tantu explore my.graph`. Explorer is read-only. Keep its local URL private. Search and paths cover the displayed page. Append `--no-open` to print the URL without launching a browser.
+
+### Optional build from source
+
 From a source checkout, install stable Rust and a C++ compiler (MSVC Desktop development with C++ on Windows). Run `cargo build --locked --release -p tantu-cli`. Substitute `./target/release/tantu` below. The initial build can take several minutes. Use `python scripts/package.py` after the build to create and check a native bundle. CI uses the native MSVC toolchain on Windows. The alternative Windows GNU packaging path requires the three runtime DLLs in target/release and their licenses under target/cxx/mingw64/share/licenses.
 
-## 1. Explore a graph
+### Optional two-branch example
 
-On macOS or Linux grant execute permission with `chmod +x ./tantu`. On Windows use `.\tantu.exe`. Run these commands in an empty directory.
+Run these commands in an empty directory. On Windows, substitute `.\tantu.exe` for `./tantu`.
 
 ```sh
 ./tantu demo build.graph

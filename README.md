@@ -14,6 +14,18 @@ Tantu is an embedded graph database for Rust. Store nodes, edges, and their hist
 
 **Python and Node.js** · [Build and try the native bindings](bindings/README.md). Both preview packages read and write the same graph files as Rust. They are available from source and as platform-specific CI artifacts.
 
+## Try Graph Explorer
+
+See how a checkout request reaches a card gateway. From a current source checkout, run
+
+```sh
+cargo run --locked --release -p tantu-cli -- explore
+```
+
+The CLI opens a temporary sample graph in your browser. Trace a path from **Storefront** to **Card gateway**, then compare the **fraud-check** branch with **main** to see where a new service enters the flow.
+
+With a CLI build that includes Explorer, run `tantu explore` for the sample or `tantu explore my.graph` for a read-only view of your own unprotected file. [Explorer guide](crates/inspector/README.md)
+
 ## Start with the Rust library
 
 Use stable Rust. The library runs in process without a server, MCP, or the CLI's C++ search engine. For the [crates.io release](https://crates.io/crates/tantu), run this in your application directory once version 0.1.0 is indexed.

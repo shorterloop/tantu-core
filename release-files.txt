@@ -62,7 +62,9 @@ crates/inspector/assets/LICENSE
 crates/inspector/assets/app.js
 crates/inspector/assets/dist/cytoscape.min.js
 crates/inspector/assets/index.html
+crates/inspector/assets/style.css
 crates/inspector/src/lib.rs
+crates/inspector/src/sample.rs
 crates/mcp/Cargo.toml
 crates/mcp/src/lib.rs
 crates/query/Cargo.toml
@@ -112,6 +114,7 @@ scripts/bench_reads.rs
 scripts/boundary.py
 scripts/check_crates.py
 scripts/check_embed.py
+scripts/check_explorer.py
 scripts/measure_embed.py
 scripts/measure_embed.rs
 scripts/package.py

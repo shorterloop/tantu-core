@@ -15,6 +15,7 @@ crates/cli/tests/desktop.rs
 crates/cli/tests/workflow.rs
 crates/core-storage/Cargo.toml
 crates/core-storage/examples/depth.rs
+crates/core-storage/examples/read_fixtures.rs
 crates/core-storage/examples/rebuild.rs
 crates/core-storage/examples/review.rs
 crates/core-storage/examples/scale.rs
@@ -77,6 +78,7 @@ docs/imports.md
 docs/phase-0.md
 docs/protected-retrieval.md
 docs/quickstart.md
+docs/read-performance.md
 docs/release.md
 docs/retrieval.md
 docs/roadmap.md
@@ -86,6 +88,8 @@ examples/lookup.py
 examples/review.py
 release-files.txt
 scripts/bench_cli.py
+scripts/bench_reads.py
+scripts/bench_reads.rs
 scripts/boundary.py
 scripts/check_embed.py
 scripts/measure_embed.py

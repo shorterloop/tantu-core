@@ -104,7 +104,7 @@ fn main() -> Result<()> {
 }
 ```
 
-`view.history()` lists revisions from initial creation to the pinned head, following the first parent at merges. Building a view walks this history. Reuse it for a screen or report, then drop it to release the pages it retains.
+`view.history()` lists revisions from initial creation to the pinned head, following the first parent at merges. The first view walks this history. Subsequent reads on the same handle can reuse the revision IDs after checking the latest head. Pin one view for a consistent screen or report, then drop it to release the pages it retains. See the [read benchmarks](docs/read-performance.md) for costs and limitations.
 
 ### When was a relationship recorded and when did it apply?
 

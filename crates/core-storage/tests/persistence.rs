@@ -44,6 +44,45 @@ fn apply(
 }
 
 #[test]
+fn fresh_heads_follow_external_writes_without_leaking_sibling_history() -> Result<()> {
+    let dir = tempdir().unwrap();
+    let path = dir.path().join("heads.graph");
+    let reader = Store::create(&path)?;
+    let writer = Store::open(&path)?;
+    let mut expected = vec![RevisionId(0)];
+    for id in 1..=100 {
+        expected.push(apply(&writer, "main", [Mutation::PutNode(node(id))])?);
+    }
+    let pinned = reader.snapshot("main", AsOf::Head)?;
+    assert_eq!(pinned.history(), expected);
+    writer.fork("side", pinned.revision())?;
+    let side = apply(&writer, "side", [Mutation::PutNode(node(101))])?;
+    let main = apply(&writer, "main", [Mutation::PutNode(node(102))])?;
+    expected.push(main);
+    for _ in 0..3 {
+        let current = reader.snapshot("main", AsOf::Head)?;
+        assert_eq!(current.history(), expected);
+        assert!(current.node(NodeId(101))?.is_none());
+        assert!(current.node(NodeId(102))?.is_some());
+        let other = reader.snapshot("side", AsOf::Head)?;
+        assert_eq!(other.revision(), side);
+        assert!(other.node(NodeId(102))?.is_none());
+    }
+    assert!(pinned.node(NodeId(102))?.is_none());
+    assert!(matches!(
+        reader.snapshot("main", AsOf::Revision(side)),
+        Err(Error::UnknownRevision)
+    ));
+    assert_eq!(
+        reader
+            .snapshot("main", AsOf::Revision(expected[50]))?
+            .history(),
+        expected[..=50]
+    );
+    Ok(())
+}
+
+#[test]
 fn insert_only_checks_sibling_history_at_commit() -> Result<()> {
     let dir = tempdir().unwrap();
     let db = Store::create(dir.path().join("ids.graph"))?;

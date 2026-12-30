@@ -10,6 +10,7 @@ use redb::{
 };
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
+use std::sync::{Arc, Mutex};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 const META: TableDefinition<&str, u128> = TableDefinition::new("meta");
@@ -57,8 +58,73 @@ fn number(id: RevisionId) -> Result<u64> {
 pub struct Store {
     db: Database,
     codec: Codec,
+    // One immutable ancestry per handle. Never retain a read transaction,
+    // decoded records or a branch name that could stand in for a live head.
+    recent: Mutex<Option<Ancestry>>,
 }
+
+#[derive(Clone)]
+struct Ancestry {
+    generation: u128,
+    revisions: Arc<[u64]>,
+}
+
 impl Store {
+    fn new(db: Database, codec: Codec) -> Self {
+        Self {
+            db,
+            codec,
+            recent: Mutex::default(),
+        }
+    }
+
+    fn head_view(&self, read: ReadTransaction, head: u64) -> Result<View> {
+        let generation = feed::generation(&read)?;
+        // Never hold the cache lock while accessing storage. Concurrent
+        // misses may replace each other, but each read uses its own head.
+        let recent = self
+            .recent
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .clone();
+        let mut lineage = None;
+        if let Some(last) = recent.filter(|a| a.generation == generation) {
+            let previous = last.revisions[0];
+            if head == previous {
+                return Ok(View {
+                    read,
+                    codec: self.codec.clone(),
+                    lineage: last.revisions,
+                });
+            }
+            if head > previous {
+                let history = read.open_table(HISTORY)?;
+                let parent = history.get(head)?.ok_or(Error::UnknownRevision)?.value().0;
+                // Revision numbers can interleave across branches. Only an
+                // actual first-parent link allows reuse after a commit.
+                if parent == previous {
+                    let mut ids = Vec::with_capacity(last.revisions.len() + 1);
+                    ids.push(head);
+                    ids.extend_from_slice(&last.revisions);
+                    lineage = Some(ids.into());
+                }
+            }
+        }
+        let view = match lineage {
+            Some(lineage) => View {
+                read,
+                codec: self.codec.clone(),
+                lineage,
+            },
+            None => View::resolve(read, head, AsOf::Head, self.codec.clone())?,
+        };
+        *self.recent.lock().unwrap_or_else(|e| e.into_inner()) = Some(Ancestry {
+            generation,
+            revisions: Arc::clone(&view.lineage),
+        });
+        Ok(view)
+    }
+
     /// Pin the current head once. Commit still checks it under the writer lock.
     pub fn begin_head(&self, branch: &str) -> Result<Write<'_>> {
         Ok(Write {
@@ -140,7 +206,7 @@ impl Store {
             tx.open_table(OUT)?;
         }
         tx.commit()?;
-        Ok(Self { db, codec })
+        Ok(Self::new(db, codec))
     }
 
     pub fn open(path: impl AsRef<Path>) -> Result<Self> {
@@ -154,7 +220,7 @@ impl Store {
             .open(path)?;
         rewrite::check(path)?;
         let codec = Codec::unlock(&db.begin_read()?, key)?;
-        Ok(Self { db, codec })
+        Ok(Self::new(db, codec))
     }
 }
 
@@ -162,7 +228,7 @@ impl Store {
 pub struct View {
     codec: Codec,
     read: ReadTransaction,
-    lineage: Vec<u64>,
+    lineage: Arc<[u64]>,
 }
 impl View {
     pub fn branches(&self) -> Result<Vec<Branch>> {
@@ -228,7 +294,7 @@ impl View {
         }
         Ok(Self {
             read,
-            lineage,
+            lineage: lineage.into(),
             codec,
         })
     }
@@ -543,7 +609,11 @@ impl GraphStore for Store {
             .get(branch)?
             .ok_or(Error::UnknownBranch)?
             .value();
-        View::resolve(read, head, as_of, self.codec.clone())
+        if as_of == AsOf::Head {
+            self.head_view(read, head)
+        } else {
+            View::resolve(read, head, as_of, self.codec.clone())
+        }
     }
     fn begin(&self, branch: &str, expected: RevisionId) -> Result<Write<'_>> {
         let write = self.begin_head(branch)?;

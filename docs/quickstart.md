@@ -1,5 +1,7 @@
 # Tantu alpha in five minutes
 
+**Want to start with a graph you can explore?** In builds with `explore` in the CLI help, run `./tantu explore` (Windows PowerShell `.\tantu.exe explore`). The browser opens a local sample. Compare the `fraud-check` branch against `main` to see the new Risk engine. Press Ctrl+C in the terminal when finished. If your build predates Explorer, follow the CLI walkthrough below.
+
 Download the ZIP for your platform and its matching .sha256 file from [Tantu releases](https://github.com/shorterloop/tantu-core/releases). The builds are unsigned. In a directory containing just that pair, check the hash before extracting.
 
 The CLI is called `tantu` starting with alpha.2. If you have alpha.1, rename the unpacked `graphdb` to `tantu` (on Windows, `graphdb.exe` to `tantu.exe`) before following this guide.

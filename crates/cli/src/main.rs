@@ -10,6 +10,7 @@ use versioning::{Plan, merge, revert};
 const HELP: &str = "tantu init FILE
 tantu mcp FILE [--writer BRANCH]
 tantu demo FILE
+tantu explore [FILE] [--no-open]
 tantu inspect FILE
 tantu search FILE BRANCH QUERY [REVISION]
 tantu hybrid FILE BRANCH QUERY.json
@@ -67,6 +68,17 @@ fn review(db: &Store, plan: Plan, args: &[String]) -> Result<()> {
     output(plan.apply(db)?)
 }
 fn run(args: &[String]) -> Result<()> {
+    if let [command, options @ ..] = args
+        && command == "explore"
+    {
+        let open = options.last().is_none_or(|s| s != "--no-open");
+        let path = match &options[..options.len() - usize::from(!open)] {
+            [] => None,
+            [file] if !file.starts_with("--") => Some(file.as_str()),
+            _ => return Err(Error::InvalidSelection),
+        };
+        return inspector::explore(path, open);
+    }
     let [command, path, rest @ ..] = args else {
         return Err(Error::InvalidSelection);
     };

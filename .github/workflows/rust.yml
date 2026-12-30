@@ -72,6 +72,17 @@ jobs:
       - run: python scripts/boundary.py
       - run: cargo fetch --locked
       - run: cargo build --locked --release -p tantu-cli
+      - name: Test Graph Explorer in Chromium
+        if: runner.os == 'Linux'
+        run: |
+          python -m pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium --only-shell
+          python scripts/check_explorer.py
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Linux'
+        with:
+          name: explorer-previews
+          path: target/explorer*.png
       - run: python scripts/check_embed.py --check-cli
       - run: python scripts/check_embed.py --packaged --check-cli
       - run: cargo run --locked --release -p tantu-cli -- demo build.graph

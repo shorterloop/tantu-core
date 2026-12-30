@@ -2,284 +2,136 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Tantu · Graph inspector</title>
-    <style>
-      * {
-        box-sizing: border-box;
-      }
-      body {
-        margin: 0;
-        color: #192f34;
-        background: #f8faf9;
-        font:
-          14px/1.5 system-ui,
-          sans-serif;
-      }
-      header,
-      nav,
-      footer,
-      .row {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        flex-wrap: wrap;
-      }
-      header {
-        background: #122d32;
-        color: white;
-        padding: 13px 22px;
-      }
-      header b {
-        font-size: 21px;
-        letter-spacing: -0.7px;
-      }
-      header span {
-        color: #c3d6d5;
-      }
-      .logo {
-        width: 29px;
-        height: 29px;
-      }
-      .badge {
-        margin-left: auto;
-        font-size: 12px;
-        letter-spacing: 0.5px;
-        color: #90e1c4;
-      }
-      nav,
-      footer {
-        padding: 12px 20px;
-        background: white;
-        border-bottom: 1px solid #d5dedd;
-      }
-      input,
-      select,
-      button {
-        accent-color: #147568;
-        border: 1px solid #c9d6d4;
-        color: inherit;
-        padding: 8px 10px;
-        background: white;
-        border-radius: 6px;
-        font: inherit;
-        max-width: 100%;
-      }
-      button {
-        cursor: pointer;
-        font-weight: 550;
-      }
-      button:hover {
-        background: #eff6f5;
-      }
-      button:disabled {
-        opacity: 0.42;
-        cursor: default;
-      }
-      label {
-        display: flex;
-        align-items: center;
-        gap: 7px;
-        font-size: 13px;
-        font-weight: 550;
-      }
-      #history {
-        width: 130px;
-      }
-      #query {
-        min-width: 215px;
-        flex: 1;
-      }
-      main {
-        display: grid;
-        grid-template-columns: 1fr 315px;
-        flex: 1;
-        min-height: 360px;
-      }
-      body {
-        display: flex;
-        flex-direction: column;
-        height: 100dvh;
-      }
-      #stage {
-        position: relative;
-        background: radial-gradient(#d8e3df 0.85px, transparent 1px) 0 0/19px
-          19px;
-      }
-      #cy {
-        position: absolute;
-        inset: 0;
-      }
-      aside {
-        background: white;
-        border-left: 1px solid #d5dedd;
-        padding: 20px;
-        overflow: auto;
-        min-width: 0;
-      }
-      small,
-      h3 {
-        display: block;
-        color: #567272;
-        font-size: 11px;
-        letter-spacing: 1.1px;
-        text-transform: uppercase;
-        font-weight: 650;
-      }
-      h2 {
-        font-size: 20px;
-        line-height: 1.25;
-        overflow-wrap: anywhere;
-        margin: 8px 0 18px;
-      }
-      p {
-        color: #576c6c;
-      }
-      pre {
-        white-space: pre-wrap;
-        overflow-wrap: anywhere;
-        font:
-          12px/1.6 ui-monospace,
-          monospace;
-        background: #f1f5f4;
-        border-radius: 6px;
-        padding: 12px;
-      }
-      #legend button {
-        display: flex;
-        width: 100%;
-        margin: 5px 0;
-        align-items: center;
-        text-align: left;
-        overflow-wrap: anywhere;
-        gap: 10px;
-        border: 0;
-      }
-      i {
-        border-radius: 50%;
-        height: 10px;
-        min-width: 10px;
-        background: var(--color);
-      }
-      #legend span {
-        margin-left: auto;
-        font-weight: 400;
-      }
-      footer {
-        border-top: 1px solid #d5dedd;
-        font-size: 12px;
-        padding: 8px 18px;
-      }
-      #status {
-        margin-right: auto;
-      }
-      #tools {
-        position: absolute;
-        bottom: 15px;
-        left: 15px;
-        display: flex;
-        gap: 5px;
-      }
-      #comparebar {
-        background: #eef6f3;
-      }
-      #comparebar span {
-        font-weight: 600;
-      }
-      #date {
-        width: 162px;
-      }
-      [hidden] {
-        display: none !important;
-      }
-      @media (max-width: 800px) {
-        main {
-          grid-template-columns: 1fr;
-          grid-template-rows: minmax(370px, 1fr) auto;
-        }
-        body {
-          height: auto;
-        }
-        aside {
-          border-top: 1px solid #d5dedd;
-        }
-        .badge {
-          display: none;
-        }
-        header,
-        nav {
-          padding: 10px;
-        }
-      }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tantu · Graph Explorer</title>
+    <link rel="stylesheet" href="/style.css" />
   </head>
   <body>
     <header>
-      <svg class="logo" viewBox="0 0 32 32" fill="#80dfbf">
+      <svg
+        viewBox="0 0 36 36"
+        width="36"
+        height="36"
+        fill="none"
+        stroke-width="3.3"
+        stroke-linecap="round"
+      >
         <path
-          d="M6 7L26 9L15 25Z"
-          stroke="#80dfbf"
-          stroke-width="2"
-          fill="none"
+          d="M4 6h9c11 0-5 15 6 20l4 5M3 14c8 0 8-8 15-8"
+          stroke="#ffac52"
         />
-        <circle cx="6" cy="7" r="5" />
-        <circle cx="26" cy="9" r="5" />
-        <circle cx="15" cy="25" r="5" /></svg
-      ><b>Tantu</b><span>Graph inspector</span
-      ><span class="badge">● &nbsp; LOCAL &nbsp; / &nbsp; READ ONLY</span
-      ><button id="refresh" style="color: #193838">Refresh</button>
+        <path
+          d="M32 6h-9c-11 0 5 15-6 20l-4 5M33 14c-8 0-8-8-15-8"
+          stroke="#38d7de"
+        />
+        <circle cx="18" cy="16" r="3" stroke="#fff" fill="#19233a" />
+      </svg>
+      <strong>Tantu</strong><span class="product">Explorer</span>
+      <div class="file">
+        <span data-icon="database"></span><b id="file">Local graph</b
+        ><span id="sample" hidden>Sample</span>
+      </div>
+      <span class="local"><i></i>Local · Read only</span>
+      <button id="refresh" title="Refresh branch heads" data-icon="refresh">
+        Refresh
+      </button>
     </header>
-    <nav>
+    <nav aria-label="Snapshot">
       <label
-        >Branch
-        <select id="branch"></select
+        ><span data-icon="branch"></span>Branch<select id="branch"></select
       ></label>
       <label
         >Revision <input type="range" id="history" min="0" step="1" /><output
           id="revision"
         ></output
       ></label>
-      <label><input type="checkbox" id="compare" />Compare</label>
       <label
-        >Effective <input type="date" id="date" title="At midnight UTC"
+        >Effective date<input type="date" id="date" title="Midnight UTC"
       /></label>
-      <input
-        id="query"
-        type="search"
-        placeholder="Find a label, name or property"
-        aria-label="Filter graph"
-      />
+      <label class="compare"
+        ><input type="checkbox" id="compare" />Compare revisions</label
+      >
     </nav>
-    <nav id="comparebar" hidden>
+    <nav id="comparebar" hidden aria-label="Comparison">
       <label
-        >Earlier view
-        <select id="other"></select></label
-      ><label
+        >Compare with
+        <select id="other"></select
+      ></label>
+      <label
         >Revision
         <select id="before"></select
       ></label>
-      <span style="color: #087651">+ Added</span
-      ><span style="color: #b43e43">− Deleted</span
-      ><span style="color: #996000">~ Modified</span><span id="counts"></span>
+      <span id="counts"></span>
+      <label><input id="changed" type="checkbox" />Changes only</label>
     </nav>
     <main>
-      <div id="stage">
-        <div id="cy"></div>
-        <div id="tools">
-          <button id="fit">Fit graph</button
-          ><button id="reset" hidden>All nodes</button>
+      <aside class="browse">
+        <div class="search">
+          <span data-icon="search"></span
+          ><input
+            id="query"
+            type="search"
+            placeholder="Search this page"
+            aria-label="Search this page"
+          />
         </div>
-      </div>
-      <aside>
-        <small id="type">Snapshot</small>
-        <h2 id="name">Explore connections</h2>
+        <div class="tabs">
+          <button id="nodes" aria-pressed="true">Nodes</button
+          ><button id="edges" aria-pressed="false">Edges</button>
+        </div>
+        <select aria-label="Filter by type" id="kind"></select>
+        <section id="list" aria-label="Records"></section>
+      </aside>
+      <section id="stage" aria-label="Graph canvas">
+        <div id="cy"></div>
+        <div class="top tools">
+          <button id="paths" data-icon="path" aria-expanded="false">
+            Find path
+          </button>
+          <button id="reset" hidden>All nodes</button>
+          <select id="layout" aria-label="Graph layout">
+            <option value="auto">Auto layout</option>
+            <option value="circle">Circle</option>
+            <option value="grid">Grid</option>
+          </select>
+        </div>
+        <form id="finder" hidden>
+          <label>From<select id="from"></select></label
+          ><label>To<select id="to"></select></label>
+          <button class="primary">Trace path</button>
+          <output id="route" role="status"
+            >Directed paths on this page of the current revision.</output
+          >
+        </form>
+        <div id="empty" hidden>No records in this view</div>
+        <div class="bottom tools">
+          <div class="zoom">
+            <button id="out" aria-label="Zoom out">−</button
+            ><button
+              id="fit"
+              data-icon="fit"
+              aria-label="Fit graph"
+              title="Fit graph"
+            ></button
+            ><button id="in" aria-label="Zoom in">+</button>
+          </div>
+          <label
+            ><input id="labels" type="checkbox" checked />Edge labels</label
+          >
+        </div>
+      </section>
+      <aside class="inspect" aria-label="Record details">
+        <div class="heading">
+          <span id="type">Overview</span
+          ><button aria-label="Clear selection" id="clear" hidden>×</button>
+        </div>
+        <h2 id="name">Graph Explorer</h2>
         <section id="details"></section>
-        <div id="legend"></div>
       </aside>
     </main>
     <footer>
-      <span id="status" role="status">Opening local graph…</span
-      ><button id="prev">Previous</button><span id="page"></span
+      <span id="status" role="status">Opening local graph…</span>
+      <button id="prev">Previous</button><span id="page"></span
       ><button id="next">Next</button>
     </footer>
     <script src="/canvas.js"></script>

@@ -175,13 +175,23 @@ impl View {
         self.codec.id
     }
     pub fn outgoing(&self, source: NodeId) -> Result<Vec<Edge>> {
-        self.adjacent(OUT, source)?
+        self.outgoing_ids(source)?
             .into_iter()
-            .map(|id| {
-                self.edge(id)?
-                    .ok_or_else(|| storage("inconsistent adjacency"))
-            })
+            .map(|id| self.indexed_edge(id))
             .collect()
+    }
+    /// Live outgoing edge IDs in ascending order, without decoding payloads.
+    pub fn outgoing_ids(&self, source: NodeId) -> Result<Vec<EdgeId>> {
+        self.adjacent(OUT, source)
+    }
+    /// Live incoming edge IDs in ascending order, without decoding payloads.
+    pub fn incoming_ids(&self, target: NodeId) -> Result<Vec<EdgeId>> {
+        self.adjacent(IN, target)
+    }
+    /// Resolve an adjacency entry from this snapshot. A missing edge is an error.
+    pub fn indexed_edge(&self, id: EdgeId) -> Result<Edge> {
+        self.edge(id)?
+            .ok_or_else(|| storage("inconsistent adjacency"))
     }
     fn resolve(read: ReadTransaction, mut current: u64, as_of: AsOf, codec: Codec) -> Result<Self> {
         let history = read.open_table(HISTORY)?;
@@ -263,12 +273,9 @@ impl Snapshot for View {
             .transpose()?)
     }
     fn incoming(&self, target: NodeId) -> Result<Vec<Edge>> {
-        self.adjacent(IN, target)?
+        self.incoming_ids(target)?
             .into_iter()
-            .map(|id| {
-                self.edge(id)?
-                    .ok_or_else(|| storage("inconsistent adjacency"))
-            })
+            .map(|id| self.indexed_edge(id))
             .collect()
     }
 }

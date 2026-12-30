@@ -43,6 +43,40 @@ Keep the returned IDs to look up records with `get_node` or `get_edge`. Names ca
 
 Single edits like `db.set(person, "active", true)?` commit automatically on `main`. Use `remove` to drop a property and `delete` to remove a record from the current graph. Earlier revisions retain their history. Inside `write`, you can read staged edits. A failed operation or a concurrent change to the branch head aborts the batch. Tantu never reruns the closure.
 
+### Which services depend on a library?
+
+Suppose the web service calls the API, and the API uses a library that needs an upgrade. Follow incoming `DEPENDS_ON` edges to find both services. Replace `src/main.rs` with this example and run `cargo run` again.
+
+```rust
+use tantu::{Direction, Graph, Properties, Result};
+
+fn main() -> Result<()> {
+    let db = Graph::open_or_create("deps.graph")?;
+    let lib = db.node("Library", Properties::new())?;
+    let api = db.node("Service", [("active", true)])?;
+    let web = db.node("Service", [("active", true)])?;
+    for (from, to) in [(api, lib), (web, api)] {
+        let edge = db.connect(from, "DEPENDS_ON", to)?;
+        db.set(edge, "scope", "runtime")?;
+    }
+
+    let dependents = db.query(lib, "DEPENDS_ON")
+        .direction(Direction::Incoming)
+        .edge_property("scope", "runtime")
+        .node_property("active", true);
+    assert_eq!(dependents.neighbors(10)?.items, [api]);
+    let paths = dependents.traverse(2, 100)?;
+    assert_eq!(paths.items[1].nodes, [lib, api, web]);
+    assert!(!paths.truncated);
+    Ok(())
+}
+```
+
+- Queries default to outgoing edges. Choose `Direction::Both` to follow either direction. Each call reads a single snapshot of the latest commit on `main`.
+- `edges(limit)` keeps parallel edges and their original direction. `neighbors(limit)` returns each endpoint once, in order of first matching edge ID. Both count a self-loop once.
+- `traverse(hops, limit)` returns one shortest path per destination, excluding the starting node. Breadth-first traversal breaks ties by edge ID at each step. Each edge and reached node must pass all its filters, so an inactive API also cuts off the route to the web service.
+- `truncated` means at least one more match exists within the requested radius. A zero limit checks for a match without returning items. Limits cap returned items. Each expanded node still requires scanning its adjacency history and collecting live edge IDs.
+
 ## Try a merge from source
 
 You need stable Rust with Cargo and a C++ compiler for USearch. On Windows, install the Visual Studio **Desktop development with C++** workload. Run the commands from the repository root with a fresh `build.graph` path. On Windows, use `.\target\release\tantu.exe` for the executable.

@@ -33,40 +33,48 @@ impl Pattern {
     fn visible(&self, view: &View, id: NodeId) -> Result<bool> {
         Ok(view.node(id)?.is_some_and(|n| self.eligible(&n.facts)))
     }
-    fn adjacent(&self, view: &View, id: NodeId) -> Result<Vec<(NodeId, Edge)>> {
-        let mut edges = match self.direction {
-            Direction::Outgoing => view.outgoing(id)?,
-            Direction::Incoming => view.incoming(id)?,
+    /// Match each edge and its opposite endpoint. The caller checks the start
+    /// node. Resolve IDs first, then decode only as far as the caller consumes.
+    pub fn matching<'a>(
+        &'a self,
+        view: &'a View,
+        id: NodeId,
+        nodes: &'a BTreeMap<String, Value>,
+    ) -> Result<impl Iterator<Item = Result<(NodeId, Edge)>> + 'a> {
+        let ids = match self.direction {
+            Direction::Outgoing => view.outgoing_ids(id)?,
+            Direction::Incoming => view.incoming_ids(id)?,
             Direction::Both => {
-                let mut all = view.incoming(id)?;
-                all.extend(view.outgoing(id)?);
-                all.sort_by_key(|e| e.id);
-                all.dedup_by_key(|e| e.id);
+                let mut all = view.incoming_ids(id)?;
+                all.extend(view.outgoing_ids(id)?);
+                all.sort_unstable();
+                all.dedup();
                 all
             }
         };
-        edges.retain(|e| {
-            self.eligible(&e.facts)
-                && self.kind.as_ref().is_none_or(|k| k == &e.kind)
-                && self
-                    .properties
-                    .iter()
-                    .all(|(k, v)| e.facts.properties.get(k) == Some(v))
-        });
-        let mut result = vec![];
-        for edge in edges {
-            let next = if edge.from == id { edge.to } else { edge.from };
-            if self.visible(view, next)? {
-                result.push((next, edge));
+        let resolve = move |key| -> Result<Option<(NodeId, Edge)>> {
+            let edge = view.indexed_edge(key)?;
+            if !self.eligible(&edge.facts)
+                || self.kind.as_ref().is_some_and(|k| k != &edge.kind)
+                || !matches_properties(&edge.facts, &self.properties)
+            {
+                return Ok(None);
             }
-        }
-        Ok(result)
+            let next = if edge.from == id { edge.to } else { edge.from };
+            let matches = view
+                .node(next)?
+                .is_some_and(|n| self.eligible(&n.facts) && matches_properties(&n.facts, nodes));
+            Ok(matches.then_some((next, edge)))
+        };
+        Ok(ids
+            .into_iter()
+            .filter_map(move |key| resolve(key).transpose()))
     }
     pub fn neighbors(&self, view: &View, id: NodeId) -> Result<Vec<(NodeId, Edge)>> {
         if !self.visible(view, id)? {
             return Ok(vec![]);
         }
-        self.adjacent(view, id)
+        self.matching(view, id, &BTreeMap::new())?.collect()
     }
     pub fn common_neighbors(&self, view: &View, a: NodeId, b: NodeId) -> Result<BTreeSet<NodeId>> {
         let left: BTreeSet<_> = self
@@ -89,7 +97,18 @@ impl Pattern {
         hops: usize,
         limit: usize,
     ) -> Result<Vec<Path>> {
-        self.walk(view, start, hops, limit, None)
+        self.traverse_filtered(view, start, hops, limit, &BTreeMap::new())
+    }
+    /// Every reached node must satisfy all equalities to be returned or expanded.
+    pub fn traverse_filtered(
+        &self,
+        view: &View,
+        start: NodeId,
+        hops: usize,
+        limit: usize,
+        nodes: &BTreeMap<String, Value>,
+    ) -> Result<Vec<Path>> {
+        self.walk(view, start, hops, limit, None, nodes)
     }
     pub fn shortest_path(
         &self,
@@ -98,7 +117,9 @@ impl Pattern {
         end: NodeId,
         hops: usize,
     ) -> Result<Option<Path>> {
-        Ok(self.walk(view, start, hops, 1, Some(end))?.pop())
+        Ok(self
+            .walk(view, start, hops, 1, Some(end), &BTreeMap::new())?
+            .pop())
     }
     fn walk(
         &self,
@@ -107,6 +128,7 @@ impl Pattern {
         hops: usize,
         limit: usize,
         end: Option<NodeId>,
+        nodes: &BTreeMap<String, Value>,
     ) -> Result<Vec<Path>> {
         if limit == 0 || !self.visible(view, start)? {
             return Ok(vec![]);
@@ -125,7 +147,8 @@ impl Pattern {
             if path.edges.len() >= hops {
                 continue;
             }
-            for (id, edge) in self.adjacent(view, *path.nodes.last().unwrap())? {
+            for entry in self.matching(view, *path.nodes.last().unwrap(), nodes)? {
+                let (id, edge) = entry?;
                 if !seen.insert(id) {
                     continue;
                 }
@@ -145,4 +168,10 @@ impl Pattern {
         }
         Ok(results)
     }
+}
+
+fn matches_properties(facts: &Facts, filters: &BTreeMap<String, Value>) -> bool {
+    filters
+        .iter()
+        .all(|(key, value)| facts.properties.get(key) == Some(value))
 }

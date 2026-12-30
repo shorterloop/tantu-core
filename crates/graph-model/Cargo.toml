@@ -1,9 +1,18 @@
 [package]
-name = "graph-model"
+name = "tantu-model"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-publish.workspace = true
+publish = ["crates-io"]
+repository = "https://github.com/shorterloop/tantu-core"
+homepage = "https://tantudb.dev"
+readme = "../../docs/crates.md"
+keywords = ["graph", "database", "embedded", "versioning"]
+categories = ["database-implementations"]
+description = "Property graph types, evidence and validity intervals for Tantu"
+
+[lib]
+name = "graph_model"
 
 [lints]
 workspace = true

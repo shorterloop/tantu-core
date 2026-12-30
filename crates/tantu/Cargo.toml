@@ -3,17 +3,22 @@ name = "tantu"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-publish.workspace = true
+publish = ["crates-io"]
+repository = "https://github.com/shorterloop/tantu-core"
+homepage = "https://tantudb.dev"
+readme = "../../docs/crates.md"
+keywords = ["graph", "database", "embedded", "versioning"]
+categories = ["database-implementations"]
 description = "Embedded, versioned property graphs for Rust"
 
 [lints]
 workspace = true
 
 [dependencies]
-versioning = { path = "../versioning" }
-query = { path = "../query" }
-core-storage = { path = "../core-storage" }
-graph-model = { path = "../graph-model" }
+versioning = { package = "tantu-versioning", path = "../versioning", version = "=0.1.0" }
+query = { package = "tantu-query", path = "../query", version = "=0.1.0" }
+core-storage = { package = "tantu-storage", path = "../core-storage", version = "=0.1.0" }
+graph-model = { package = "tantu-model", path = "../graph-model", version = "=0.1.0" }
 getrandom = "0.3"
 
 [dev-dependencies]

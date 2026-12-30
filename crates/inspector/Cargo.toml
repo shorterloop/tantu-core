@@ -9,9 +9,9 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
-versioning = { path = "../versioning" }
-graph-model = { path = "../graph-model" }
-core-storage = { path = "../core-storage" }
+versioning = { package = "tantu-versioning", path = "../versioning", version = "=0.1.0" }
+graph-model = { package = "tantu-model", path = "../graph-model", version = "=0.1.0" }
+core-storage = { package = "tantu-storage", path = "../core-storage", version = "=0.1.0" }
 axum = "0.8"
 tokio = { version = "1", features = ["rt-multi-thread","net"] }
 getrandom = "0.3"

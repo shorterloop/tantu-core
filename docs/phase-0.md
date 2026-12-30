@@ -70,7 +70,7 @@ Run from the repository root with stable Rust, Cargo and a native linker.
 
 ```sh
 cargo test --locked --workspace
-cargo run --locked -p graph-model --example ownership
+cargo run --locked -p tantu-model --example ownership
 ```
 
 The example uses two in-memory snapshots. At time 16 the recorded owner is East. At time 18 the host learns that West took over at time 15. Asking about time 16 again with the correction returns West. The earlier snapshot still returns East.
@@ -86,7 +86,7 @@ Each fork writes a head pointer. A commit appends JSON entity deltas and incomin
 ### Reproduction
 
 ```sh
-cargo run --locked --release -p core-storage --example scale
+cargo run --locked --release -p tantu-storage --example scale
 cargo test --locked --release --test recovery -- --nocapture
 cargo test --locked --test sharing
 ```

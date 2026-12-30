@@ -27,7 +27,8 @@ with tempfile.TemporaryDirectory() as folder:
     manifest = '[workspace]\n[package]\nname="address-book"\nversion="0.1.0"\nedition="2024"\n[dependencies]\n'
     for name in deps:
         path = (root / "crates" / name).as_posix()
-        manifest += f'{name} = {{ path = "{path}" }}\n'
+        package = {"core-storage": "tantu-storage", "graph-model": "tantu-model", "query": "tantu-query"}[name]
+        manifest += f'{name} = {{ package = "{package}", path = "{path}" }}\n'
     (app / "Cargo.toml").write_text(manifest, encoding="utf-8")
     env = dict(os.environ, CARGO_TARGET_DIR=str(app / "target"))
     start = time.perf_counter()

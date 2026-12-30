@@ -10,6 +10,7 @@ description = "Embedded, versioned property graphs for Rust"
 workspace = true
 
 [dependencies]
+query = { path = "../query" }
 core-storage = { path = "../core-storage" }
 graph-model = { path = "../graph-model" }
 getrandom = "0.3"

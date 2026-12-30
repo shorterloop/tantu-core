@@ -18,6 +18,7 @@
 //! # Ok(())
 //! # }
 //! ```
+mod traversal;
 use core_storage::{AsOf, GraphStore, Mutation, Snapshot, Store, Transaction, Write};
 pub use core_storage::{Entity, Error as StorageError};
 pub use graph_model::{
@@ -26,6 +27,7 @@ pub use graph_model::{
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::ErrorKind;
 use std::path::Path;
+pub use traversal::{Direction, GraphPath, Matches, Query};
 
 /// Use an empty map for a node without properties.
 pub type Properties = BTreeMap<String, Value>;

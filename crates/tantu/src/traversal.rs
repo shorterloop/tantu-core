@@ -1,5 +1,5 @@
 use super::{Edge, Error, Graph, NodeId, Properties, Result, Value, check_name};
-use core_storage::{AsOf, GraphStore, Snapshot, View};
+use super::{Instant, View};
 use query::Pattern;
 pub use query::{Direction, Path as GraphPath};
 use std::collections::BTreeSet;
@@ -36,8 +36,26 @@ impl Graph {
     /// # }
     /// ```
     pub fn query(&self, start: NodeId, kind: &str) -> Query<'_> {
+        Query::new(Source::Live(self), start, kind)
+    }
+}
+
+impl View {
+    /// Run every execution against this pinned revision.
+    pub fn query(&self, start: NodeId, kind: &str) -> Query<'_> {
+        Query::new(Source::Pinned(self), start, kind)
+    }
+}
+
+enum Source<'a> {
+    Live(&'a Graph),
+    Pinned(&'a View),
+}
+
+impl<'a> Query<'a> {
+    fn new(source: Source<'a>, start: NodeId, kind: &str) -> Self {
         Query {
-            graph: self,
+            source,
             start,
             pattern: Pattern {
                 kind: Some(kind.to_owned()),
@@ -52,13 +70,20 @@ impl Graph {
 /// Equality includes the value type. Missing properties never match.
 #[must_use]
 pub struct Query<'a> {
-    graph: &'a Graph,
+    source: Source<'a>,
     start: NodeId,
     pattern: Pattern,
     nodes: Properties,
 }
 
 impl Query<'_> {
+    /// Filter the start, every edge and every endpoint by their half-open
+    /// validity intervals within the selected revision.
+    pub fn effective_at(mut self, time: Instant) -> Self {
+        self.pattern.effective = Some(time);
+        self
+    }
+
     pub fn direction(mut self, direction: Direction) -> Self {
         self.pattern.direction = direction;
         self
@@ -77,17 +102,38 @@ impl Query<'_> {
         self
     }
 
-    fn view(&self) -> Result<View> {
+    fn execute<T>(
+        &self,
+        read: impl FnOnce(&core_storage::View) -> Result<Matches<T>>,
+    ) -> Result<Matches<T>> {
         if let Some(kind) = &self.pattern.kind {
             check_name(kind)?;
         }
         for key in self.nodes.keys().chain(self.pattern.properties.keys()) {
             check_name(key)?;
         }
-        let view = self.graph.0.snapshot("main", AsOf::Head)?;
-        view.node(self.start)?
+        let current;
+        let view = match self.source {
+            Source::Live(graph) => {
+                current = graph.view()?;
+                &current
+            }
+            Source::Pinned(view) => view,
+        };
+        let start = view
+            .get_node(self.start)?
             .ok_or(Error::Missing(self.start.into()))?;
-        Ok(view)
+        if self
+            .pattern
+            .effective
+            .is_some_and(|time| !start.facts.validity.contains(time))
+        {
+            return Ok(Matches {
+                items: Vec::new(),
+                truncated: false,
+            });
+        }
+        read(&view.0)
     }
 
     /// Direct edges in ascending edge ID order. Preserve parallel edges
@@ -108,23 +154,24 @@ impl Query<'_> {
         limit: usize,
         mut select: impl FnMut(NodeId, Edge) -> Option<T>,
     ) -> Result<Matches<T>> {
-        let view = self.view()?;
-        let mut items = Vec::new();
-        for entry in self.pattern.matching(&view, self.start, &self.nodes)? {
-            let (id, edge) = entry?;
-            if let Some(item) = select(id, edge) {
-                if items.len() == limit {
-                    return Ok(Matches {
-                        items,
-                        truncated: true,
-                    });
+        self.execute(|view| {
+            let mut items = Vec::new();
+            for entry in self.pattern.matching(view, self.start, &self.nodes)? {
+                let (id, edge) = entry?;
+                if let Some(item) = select(id, edge) {
+                    if items.len() == limit {
+                        return Ok(Matches {
+                            items,
+                            truncated: true,
+                        });
+                    }
+                    items.push(item);
                 }
-                items.push(item);
             }
-        }
-        Ok(Matches {
-            items,
-            truncated: false,
+            Ok(Matches {
+                items,
+                truncated: false,
+            })
         })
     }
 
@@ -132,16 +179,17 @@ impl Query<'_> {
     /// Ties follow edge ID order at each expansion. Zero hops yields no paths.
     /// Limits bound results, not the index scan for each expanded node.
     pub fn traverse(&self, hops: usize, limit: usize) -> Result<Matches<GraphPath>> {
-        let view = self.view()?;
-        let mut items = self.pattern.traverse_filtered(
-            &view,
-            self.start,
-            hops,
-            limit.saturating_add(1),
-            &self.nodes,
-        )?;
-        let truncated = items.len() > limit;
-        items.truncate(limit);
-        Ok(Matches { items, truncated })
+        self.execute(|view| {
+            let mut items = self.pattern.traverse_filtered(
+                view,
+                self.start,
+                hops,
+                limit.saturating_add(1),
+                &self.nodes,
+            )?;
+            let truncated = items.len() > limit;
+            items.truncate(limit);
+            Ok(Matches { items, truncated })
+        })
     }
 }

@@ -77,6 +77,90 @@ fn main() -> Result<()> {
 - `traverse(hops, limit)` returns one shortest path per destination, excluding the starting node. Breadth-first traversal breaks ties by edge ID at each step. Each edge and reached node must pass all its filters, so an inactive API also cuts off the route to the web service.
 - `truncated` means at least one more match exists within the requested radius. A zero limit checks for a match without returning items. Limits cap returned items. Each expanded node still requires scanning its adjacency history and collecting live edge IDs.
 
+### Who owned this task before reassignment?
+
+Pin a view when several reads must agree. Here the old view keeps showing Mira while fresh reads see Jo. Save the revision and task ID to recover the earlier assignment after reopening the file.
+
+```rust
+use tantu::{Graph, Result, Value};
+
+fn main() -> Result<()> {
+    let db = Graph::open_or_create("tasks.graph")?;
+    let task = db.node("Task", [("owner", "Mira")])?;
+    let before = db.view()?;
+    let saved = before.revision();
+    db.set(task, "owner", "Jo")?;
+    assert_eq!(before.get_node(task)?.unwrap().facts.properties["owner"], Value::from("Mira"));
+    let diff = db.diff(saved, db.revision()?)?;
+    assert_eq!(diff.nodes.len(), 1);
+    drop(before);
+    drop(db);
+
+    let db = Graph::open("tasks.graph")?;
+    let old = db.at(saved)?.get_node(task)?.unwrap();
+    assert_eq!(old.facts.properties["owner"], Value::from("Mira"));
+    assert_eq!(db.get_node(task)?.unwrap().facts.properties["owner"], Value::from("Jo"));
+    Ok(())
+}
+```
+
+`view.history()` lists revisions from initial creation to the pinned head, following the first parent at merges. Building a view walks this history. Reuse it for a screen or report, then drop it to release the pages it retains.
+
+### When was a relationship recorded and when did it apply?
+
+`recorded_at` selects the last commit on the main branch recorded at or before a timestamp. Ties follow commit order. Use a revision for an exact match. Within a snapshot, `effective_at` checks the validity of the start node, edges and reached nodes. Times are UTC Unix microseconds, with an inclusive start and exclusive end.
+
+```rust
+use tantu::{Graph, Instant, Properties, Result, Validity};
+
+fn main() -> Result<()> {
+    let db = Graph::open_or_create("contracts.graph")?;
+    let client = db.node("Client", Properties::new())?;
+    let vendor = db.node("Vendor", Properties::new())?;
+    let contract = db.connect(client, "HIRED", vendor)?;
+    let end = Instant(1_735_689_600_000_000); // 2025-01-01 UTC
+    db.set_validity(contract, Validity::new(None, Some(end)).unwrap())?;
+
+    let recorded = db.view()?.recorded_time()?;
+    let snapshot = db.recorded_at(recorded)?;
+    let earlier = snapshot.query(client, "HIRED").effective_at(Instant(end.0 - 1));
+    assert_eq!(earlier.neighbors(10)?.items, [vendor]);
+    let expired = snapshot.query(client, "HIRED").effective_at(end);
+    assert!(expired.edges(10)?.items.is_empty());
+    Ok(())
+}
+```
+
+### Review a branch and reverse a merge
+
+Run this example with a fresh `review.graph`. A fork starts at an existing revision. Writes to the fork stay isolated until you apply the merge. Branches share the same file and access permissions.
+
+```rust
+use tantu::{AsOf, Graph, Result};
+
+fn main() -> Result<()> {
+    let db = Graph::create("review.graph")?;
+    let task = db.node("Task", [("owner", "Mira")])?;
+    let base = db.revision()?;
+    db.fork("handoff", base)?;
+    db.write_on("handoff", |tx| tx.set(task, "owner", "Jo"))?;
+    let draft = db.snapshot("handoff", AsOf::Head)?;
+    let review = db.preview_merge("handoff", "main")?;
+    assert_eq!(review.changes(), &db.diff(base, draft.revision())?);
+    assert!(review.conflicts().is_empty());
+    let merged = review.apply()?;
+
+    let undo = db.preview_revert("main", merged)?;
+    assert!(undo.conflicts().is_empty());
+    let corrected = undo.apply()?;
+    assert_eq!(db.at(corrected)?.get_node(task)?, db.at(base)?.get_node(task)?);
+    assert_ne!(db.at(merged)?.get_node(task)?, db.get_node(task)?);
+    Ok(())
+}
+```
+
+Drop a preview to reject it. Applying checks the reviewed heads again. If either branch moved, inspect a fresh preview. Resolve conflicting edits explicitly before retrying. Reverting appends a revision that preserves later unrelated edits. The original data remains in history.
+
 ## Try a merge from source
 
 You need stable Rust with Cargo and a C++ compiler for USearch. On Windows, install the Visual Studio **Desktop development with C++** workload. Run the commands from the repository root with a fresh `build.graph` path. On Windows, use `.\target\release\tantu.exe` for the executable.

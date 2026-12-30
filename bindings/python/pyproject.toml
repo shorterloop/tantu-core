@@ -1,0 +1,14 @@
+[build-system]
+requires = ["maturin>=1.9,<2"]
+build-backend = "maturin"
+
+[project]
+name = "tantudb"
+version = "0.1.0"
+description = "Embedded, versioned Tantu graphs for Python"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+
+[tool.maturin]
+python-source = "python"
+module-name = "tantu._native"

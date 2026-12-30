@@ -1,0 +1,10 @@
+{
+  "name": "tantudb",
+  "version": "0.1.0",
+  "description": "Embedded, versioned Tantu graphs for Node.js",
+  "license": "Apache-2.0",
+  "private": true,
+  "main": "index.js",
+  "files": ["index.js", "tantu.node"],
+  "engines": { "node": ">=20" }
+}
